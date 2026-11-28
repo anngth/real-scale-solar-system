@@ -32,14 +32,17 @@ export async function checkRateLimit(
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     "unknown";
 
-  if (typeof caches === "undefined") {
+  // Cloudflare Workers adds a default cache to the standard CacheStorage API.
+  const cacheStorage: (CacheStorage & { readonly default?: Cache }) | undefined =
+    globalThis.caches;
+  const cache = cacheStorage?.default;
+  if (!cache) {
     return checkMemoryRateLimit(bucket, ip);
   }
 
   const cacheKey = new Request(
     `https://rate-limit.internal/${bucket}?ip=${encodeURIComponent(ip)}`,
   );
-  const cache = caches.default;
   const cached = await cache.match(cacheKey);
 
   let count = 0;
