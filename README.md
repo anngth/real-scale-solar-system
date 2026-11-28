@@ -4,11 +4,11 @@ Interactive 3D solar system simulation with true-to-scale visualization, two sim
 
 ## Features
 
-- True-to-scale solar system visualization in 3D
+- Solar-system overview and close-up views share one scale for distances and body radii
 - Speed Mode and Date Mode (toggleable)
 - Date transition animation with easing + cancel support
 - Historical events panel with search/filter/date jump
-- Orbit paths with orbital inclination support
+- Heliocentric positions from Astronomy Engine and elliptical orbit paths fitted at the simulation date
 - Asteroid belt regions (main + Kuiper) toggle
 - Planet textures, atmospheric glow, rings
 - API fallback model:
@@ -16,7 +16,6 @@ Interactive 3D solar system simulation with true-to-scale visualization, two sim
   - If API fails, use local static data
 - Caching:
   - Client cache for merged API results (`localStorage`)
-  - Astronomy calculation cache (hour-bucketed) for Date Mode performance
 - Web Worker for rotation calculations with main-thread fallback
 
 ## Tech Stack
@@ -104,7 +103,8 @@ Internal route: `GET /api/planets/[name]`
 ## Notes and Limits
 
 - Date input is parsed in local time to avoid UTC off-by-one day issues.
-- Astronomy cache is bucketed by hour for better accuracy/performance balance in Date Mode.
+- Date Mode uses the selected local date and Speed Mode advances a shared simulation clock. Both render geometric positions in the J2000 ecliptic frame. The orbit lines show approximate paths based on the position and velocity at their reference date.
+- Solar day and sidereal rotation are displayed separately. Ring bands use physical radii with representative widths and visual opacity.
 - TypeScript build errors are not ignored during build, so type regressions fail fast in CI/deploy.
 
 ## Testing and Quality

@@ -100,24 +100,24 @@ describe("Orbital Period Accuracy", () => {
       expect(mars.orbitalPeriodDays).toBe(686.98);
     });
 
-    it("should have Jupiter orbital period of 4332.59 days", () => {
+    it("should have Jupiter orbital period of 4332.82 days", () => {
       const jupiter = planetData.find((p) => p.name === "Jupiter")!;
-      expect(jupiter.orbitalPeriodDays).toBe(4332.59);
+      expect(jupiter.orbitalPeriodDays).toBe(4332.82);
     });
 
-    it("should have Saturn orbital period of 10759.22 days", () => {
+    it("should have Saturn orbital period of 10755.699 days", () => {
       const saturn = planetData.find((p) => p.name === "Saturn")!;
-      expect(saturn.orbitalPeriodDays).toBe(10759.22);
+      expect(saturn.orbitalPeriodDays).toBe(10755.699);
     });
 
-    it("should have Uranus orbital period of 30688.5 days", () => {
+    it("should have Uranus orbital period of 30687.153 days", () => {
       const uranus = planetData.find((p) => p.name === "Uranus")!;
-      expect(uranus.orbitalPeriodDays).toBe(30688.5);
+      expect(uranus.orbitalPeriodDays).toBe(30687.153);
     });
 
-    it("should have Neptune orbital period of 60182 days", () => {
+    it("should have Neptune orbital period of 60190.03 days", () => {
       const neptune = planetData.find((p) => p.name === "Neptune")!;
-      expect(neptune.orbitalPeriodDays).toBe(60182);
+      expect(neptune.orbitalPeriodDays).toBe(60190.03);
     });
   });
 

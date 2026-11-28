@@ -102,9 +102,9 @@ describe("Eccentricity Accuracy", () => {
       expect(saturn.eccentricity).toBe(0.0539);
     });
 
-    it("should have Uranus eccentricity of 0.0463", () => {
+    it("should have Uranus eccentricity of 0.0473", () => {
       const uranus = planetData.find((p) => p.name === "Uranus")!;
-      expect(uranus.eccentricity).toBe(0.0463);
+      expect(uranus.eccentricity).toBe(0.0473);
     });
 
     it("should have Neptune eccentricity of 0.0086", () => {
@@ -169,7 +169,7 @@ describe("Eccentricity Accuracy", () => {
     it("should calculate semi-minor axis correctly based on eccentricity", () => {
       planetData.forEach((planet) => {
         const semiMajorAxis = 100; // arbitrary unit
-        const semiMinorAxis = semiMajorAxis * (1 - planet.eccentricity);
+        const semiMinorAxis = semiMajorAxis * Math.sqrt(1 - planet.eccentricity ** 2);
 
         // Semi-minor axis should be less than or equal to semi-major axis
         expect(semiMinorAxis).toBeLessThanOrEqual(semiMajorAxis);

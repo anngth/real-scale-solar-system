@@ -24,6 +24,9 @@ type SolarSystemOverlaysProps = {
   isDateMode: boolean;
   selectedDate: Date;
   onCloseInfo: () => void;
+  onFocusPlanet: (planet: PlanetData) => void;
+  focusedPlanet: PlanetData | null;
+  onResetFocus: () => void;
   onModeToggle: () => void;
   onDateChange: (date: Date) => void;
   simulationSpeed: number;
@@ -46,6 +49,9 @@ export function SolarSystemOverlays({
   isDateMode,
   selectedDate,
   onCloseInfo,
+  onFocusPlanet,
+  focusedPlanet,
+  onResetFocus,
   onModeToggle,
   onDateChange,
   simulationSpeed,
@@ -65,13 +71,26 @@ export function SolarSystemOverlays({
     <>
       {selectedPlanet && (
         <Suspense fallback={null}>
-          <ModalOverlay planet={selectedPlanet} onClose={onCloseInfo} />
+          <ModalOverlay
+            planet={selectedPlanet}
+            onClose={onCloseInfo}
+            onFocusPlanet={onFocusPlanet}
+          />
         </Suspense>
       )}
 
       {!selectedPlanet && (
-        <div className="absolute top-4 left-4 z-buttons">
+        <div className="absolute top-4 left-4 z-buttons flex items-center gap-2">
           <ModeToggleButton mode={mode} onToggle={onModeToggle} />
+          {focusedPlanet && (
+            <button
+              type="button"
+              onClick={onResetFocus}
+              className="rounded-md bg-black/80 px-3 py-2 text-sm text-white hover:bg-gray-800"
+            >
+              System overview
+            </button>
+          )}
         </div>
       )}
 
@@ -104,7 +123,7 @@ export function SolarSystemOverlays({
       />
 
       {!selectedPlanet && (
-        <div className="absolute bottom-4 left-4 text-white bg-black/80 p-2 rounded-md text-xs max-w-[180px]">
+        <div className="absolute bottom-4 left-4 hidden rounded-md bg-black/80 p-2 text-xs text-white sm:block">
           <div className="flex flex-col space-y-1">
             <p>• Click objects for info</p>
           </div>

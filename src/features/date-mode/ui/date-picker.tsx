@@ -4,6 +4,8 @@ import { lazy, Suspense, useState, useCallback, useRef, useEffect } from "react"
 import {
   validateDate,
   isDateInAccurateRange,
+  MIN_SIMULATION_DATE,
+  MAX_SIMULATION_DATE,
 } from "@/utils/astronomy-calculations";
 import { useDateTransition } from "@/features/date-mode/application/useDateTransition";
 import { AnimationSpeedControl } from "@/features/simulation-control/ui/animation-speed-control";
@@ -24,8 +26,8 @@ const HistoricalEventsPanel = lazy(() =>
 
 // Date picker configuration
 const DATE_PICKER_CONFIG = {
-  MIN_DATE: new Date(1700, 0, 1, 12, 0, 0, 0),
-  MAX_DATE: new Date(2300, 11, 31, 12, 0, 0, 0),
+  MIN_DATE: MIN_SIMULATION_DATE,
+  MAX_DATE: MAX_SIMULATION_DATE,
   PRESETS: [
     {
       id: "year-ago",

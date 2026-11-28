@@ -9,13 +9,15 @@ import { NotableFeatures } from "@/features/planet-modal/ui/notable-features";
 import { ExplorationHistory } from "@/features/planet-modal/ui/exploration-history";
 import { useSimulationSpeed } from "@/features/simulation-control/state/rotation-speed-context";
 import { usePlanetAPIData } from "@/features/planet-catalog/application/usePlanetAPIData";
+import { formatRotationPeriod } from "@/utils/data-formatters";
 
 interface PlanetInfoProps {
   planet: PlanetData;
   onClose: () => void;
+  onFocus?: () => void;
 }
 
-export function PlanetInfo({ planet, onClose }: PlanetInfoProps) {
+export function PlanetInfo({ planet, onClose, onFocus }: PlanetInfoProps) {
   const { simulationSpeed, modalAutoRotate, setModalAutoRotate } =
     useSimulationSpeed();
 
@@ -26,6 +28,7 @@ export function PlanetInfo({ planet, onClose }: PlanetInfoProps) {
   const modelKey = planet?.name || "unknown";
 
   if (!planet) return null;
+  const isSun = planet.name === "Sun";
 
   // Helper to display API data with fallback to local data
   const displayValue = (
@@ -66,13 +69,25 @@ export function PlanetInfo({ planet, onClose }: PlanetInfoProps) {
               <Loader2 className="w-5 h-5 animate-spin text-blue-400" />
             )}
           </div>
-          <button
-            onClick={onClose}
-            className="p-1 rounded-full hover:bg-gray-700 transition-colors"
-            aria-label="Close planet information"
-          >
-            <X size={24} />
-          </button>
+          <div className="flex items-center gap-2">
+            {onFocus && (
+              <button
+                type="button"
+                onClick={onFocus}
+                className="rounded-md bg-gray-800 px-3 py-2 text-xs hover:bg-gray-700"
+              >
+                Focus in scene
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1 rounded-full hover:bg-gray-700 transition-colors"
+              aria-label="Close planet information"
+            >
+              <X size={24} />
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 space-y-3 overflow-y-auto min-h-0 pr-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
@@ -93,25 +108,27 @@ export function PlanetInfo({ planet, onClose }: PlanetInfoProps) {
                   {planet.diameterInKm?.toLocaleString() || "N/A"} km
                 </p>
               </div>
+              {planet.distanceInAU > 0 && (
+                <div>
+                  <p className="text-xs opacity-70">Orbital Semi-major Axis</p>
+                  <p className="text-sm">
+                    {planet.distanceInAU.toFixed(3)} AU ({(planet.distanceInKm / 1_000_000).toFixed(1)} million km)
+                  </p>
+                </div>
+              )}
               <div>
-                <p className="text-xs opacity-70">Distance from Sun</p>
-                <p className="text-sm">
-                  {(planet.distanceInKm / 1_000_000).toFixed(1)} million km
-                </p>
-              </div>
-              <div>
-                <p className="text-xs opacity-70">Orbital Period</p>
+                <p className="text-xs opacity-70">{isSun ? "Galactic Orbital Period" : "Orbital Period"}</p>
                 <p className="text-sm">
                   {displayValue(
-                    mergedData.apiOrbitalPeriod,
+                    isSun ? undefined : mergedData.apiOrbitalPeriod,
                     planet.orbitalPeriod,
                   )}
                 </p>
               </div>
               <div>
-                <p className="text-xs opacity-70">Day Length</p>
+                <p className="text-xs opacity-70">{isSun ? "Rotation by Latitude" : "Solar Day"}</p>
                 <p className="text-sm">
-                  {displayValue(mergedData.apiRotationPeriod, planet.dayLength)}
+                  {planet.dayLength}
                 </p>
               </div>
               <div>
@@ -133,20 +150,20 @@ export function PlanetInfo({ planet, onClose }: PlanetInfoProps) {
               <div>
                 <p className="text-xs opacity-70">Moons</p>
                 <p className="text-sm">
-                  {displayValue(mergedData.apiMoonCount, planet.moons)}
+                  {planet.moons || mergedData.apiMoonCount || "N/A"}
                 </p>
               </div>
               <div>
                 <p className="text-xs opacity-70">Axial Tilt</p>
                 <p className="text-sm">
-                  {planet.axialTilt?.toFixed(1) || "N/A"}°
+                  {planet.axialTilt.toLocaleString("en", { maximumFractionDigits: 3 })}°
                 </p>
               </div>
               <div>
-                <p className="text-xs opacity-70">Rotation</p>
+                <p className="text-xs opacity-70">Sidereal Rotation</p>
                 <p className="text-sm">
                   {planet.rotationSpeedByDays < 0 ? "Retrograde" : "Prograde"} •{" "}
-                  {Math.abs(planet.rotationSpeedByDays).toFixed(2)} days
+                  {formatRotationPeriod(planet.rotationSpeedByDays * 24)}
                 </p>
               </div>
 

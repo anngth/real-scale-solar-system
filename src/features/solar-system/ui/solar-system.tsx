@@ -17,7 +17,8 @@ function SolarSystemContent() {
   return (
     <div className="w-full h-screen relative bg-gradient-to-b from-black via-gray-900 to-black overflow-hidden">
       <Canvas
-        camera={{ position: [0, 2000, 4000], fov: 60, near: 0.1, far: 120000 }}
+        camera={{ position: [0, 2000, 4000], fov: 60, near: 0.001, far: 120000 }}
+        gl={{ logarithmicDepthBuffer: true }}
         dpr={isMobile && movingCamera ? 1 : [1, isMobile ? 1.5 : 2]}
         frameloop={isPlanetModalOpen ? "never" : "always"}
       >
@@ -26,10 +27,11 @@ function SolarSystemContent() {
           onCameraInteraction={setMovingCamera}
           simulationSpeed={controller.simulationSpeed}
           simulationMode={controller.mode}
-          selectedDate={controller.selectedDate}
+          simulationTime={controller.simulationTime}
           onSunClick={controller.handleSunClick}
           onPlanetClick={controller.handlePlanetClick}
           selectedPlanet={controller.selectedPlanet}
+          focusedPlanet={controller.focusedPlanet}
           showPlanetLabels={controller.showPlanetLabels}
           showOrbitPath={controller.showOrbitPath}
           showBeltRegions={controller.showBeltRegions}
@@ -42,8 +44,11 @@ function SolarSystemContent() {
         isDateMode={controller.isDateMode}
         selectedDate={controller.selectedDate}
         onCloseInfo={controller.handleCloseInfo}
+        onFocusPlanet={controller.handleFocusPlanet}
+        focusedPlanet={controller.focusedPlanet}
+        onResetFocus={() => controller.setFocusedPlanet(null)}
         onModeToggle={controller.handleModeToggle}
-        onDateChange={controller.setSelectedDate}
+        onDateChange={controller.handleDateChange}
         simulationSpeed={controller.simulationSpeed}
         onSpeedChange={controller.setSimulationSpeed}
         controlModalVisible={controller.controlModalVisible}

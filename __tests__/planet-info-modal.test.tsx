@@ -7,6 +7,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { PlanetInfo } from "@/features/planet-modal/ui/planet-info";
 import { PlanetData } from "@/data/planet-types";
+import { planetData } from "@/data/planet-data";
 import * as usePlanetAPIDataModule from "@/features/planet-catalog/application/usePlanetAPIData";
 
 // Mock the hooks and components
@@ -171,6 +172,22 @@ describe("PlanetInfo Modal", () => {
     // Should show local data as fallback
     expect(screen.getByText("365.25 days")).toBeTruthy();
     expect(screen.getByText("15°C average")).toBeTruthy();
+  });
+
+  it("keeps the solar day separate from the sidereal period with API data present", () => {
+    const venus = planetData.find((planet) => planet.name === "Venus")!;
+    mockUsePlanetAPIData.mockReturnValue({
+      mergedData: { ...venus, apiRotationPeriod: "243.03 days", isLoadingAPIData: false, apiError: false },
+      isLoading: false,
+      error: false,
+      refetch: vi.fn(),
+    });
+
+    render(<PlanetInfo planet={venus} onClose={mockOnClose} />);
+
+    expect(screen.getByText("Solar Day")).toBeTruthy();
+    expect(screen.getByText("116.75 Earth days")).toBeTruthy();
+    expect(screen.getByText("Retrograde • 243.02 days")).toBeTruthy();
   });
 
   it("should not show spinner for fallback data", () => {

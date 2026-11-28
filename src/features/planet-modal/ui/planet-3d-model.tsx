@@ -10,12 +10,16 @@ import {
 } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Sphere, OrbitControls } from "@react-three/drei";
-import { Mesh } from "three";
+import { type Group, Mesh } from "three";
+import { Body } from "astronomy-engine";
 import { PlanetData } from "@/data/planet-types";
 import { usePlanetMaterial } from "@/features/planet-rendering/application/usePlanetMaterial";
 import { PlanetRings } from "@/features/planet-rendering/ui/planet/planet-rings";
 import { AtmosphericGlow } from "@/features/planet-modal/ui/atmospheric-glow";
 import { calculateAdjustedPlanetSize } from "@/features/planet-rendering/domain/rotation-calculations";
+import { getSceneOrientation } from "@/features/planet-rendering/domain/heliocentric-scene";
+import { planetRingBands } from "@/features/planet-rendering/domain/planet-rings";
+import { PLANET_BODY_MAP } from "@/utils/astronomy-calculations";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
 interface Planet3DModelProps {
@@ -34,6 +38,7 @@ function PlanetMesh({
   autoRotate = true,
 }: Planet3DModelProps) {
   const planetRef = useRef<Mesh | null>(null);
+  const surfaceRef = useRef<Group>(null);
   const planetMaterial = usePlanetMaterial(planet);
   const isMobile = useIsMobile();
   const sphereSegments = isMobile ? 32 : 64;
@@ -61,13 +66,11 @@ function PlanetMesh({
     }
   });
 
-  // Reset rotation when planet changes
   useEffect(() => {
-    if (planetRef.current) {
-      planetRef.current.rotation.y = 0;
-      planetRef.current.rotation.x = 0;
-      planetRef.current.rotation.z = 0;
-    }
+    const body = planet.name === "Sun" ? Body.Sun : PLANET_BODY_MAP[planet.name];
+    if (!body) return;
+    surfaceRef.current?.quaternion.copy(getSceneOrientation(body, new Date()));
+    planetRef.current?.rotation.set(0, 0, 0);
   }, [planet.name]);
 
   // Optimized planet size calculation using utility function
@@ -81,24 +84,12 @@ function PlanetMesh({
       {/* Atmospheric glow */}
       <AtmosphericGlow planetSize={planetSize} planetName={planet.name} />
 
-      {/* Main planet sphere */}
-      <Sphere
-        ref={planetRef}
-        args={[planetSize, sphereSegments, sphereSegments]}
-        position={[0, 0, 0]}
-      >
-        <primitive object={planetMaterial} attach="material" />
-      </Sphere>
-
-      {/* Planet rings */}
-      {planet.hasRings && (
-        <PlanetRings
-          scaledSize={planetSize}
-          ringColor={planet.ringColor}
-          ringTilt={planet.ringTilt}
-          axialTilt={planet.axialTilt}
-        />
-      )}
+      <group ref={surfaceRef}>
+        <Sphere ref={planetRef} args={[planetSize, sphereSegments, sphereSegments]}>
+          <primitive object={planetMaterial} attach="material" />
+        </Sphere>
+        {planet.hasRings && <PlanetRings planet={planet} radius={planetSize} />}
+      </group>
     </group>
   );
 }
@@ -114,10 +105,13 @@ function Planet3DModel({
   const controlsRef = useRef<ElementRef<typeof OrbitControls> | null>(null);
   const [isViewModified, setIsViewModified] = useState(false);
 
-  const defaultCameraPosition: [number, number, number] = planet.hasRings
-    ? [0, 0, 350]
-    : [0, 0, 300];
-  const defaultFov = planet.hasRings ? 25 : 30;
+  const defaultFov = 30;
+  const ringRadii = planetRingBands[planet.name]?.map(([, , outerRadius]) => outerRadius) ?? [];
+  const radiusKm = planet.diameterInKm / 2;
+  const modelRadius = calculateAdjustedPlanetSize(planet.name, size);
+  const outerRadius = modelRadius * Math.max(radiusKm, ...ringRadii) / radiusKm;
+  const cameraDistance = Math.max(300, outerRadius * 1.15 / Math.tan(defaultFov * Math.PI / 360));
+  const defaultCameraPosition: [number, number, number] = [0, 0, cameraDistance];
 
   const handleResetView = useCallback(() => {
     if (controlsRef.current) {
@@ -199,7 +193,7 @@ function Planet3DModel({
           enableZoom={!autoRotate}
           enablePan={false}
           minDistance={150}
-          maxDistance={500}
+          maxDistance={Math.max(500, cameraDistance * 1.4)}
           rotateSpeed={0.65}
           zoomSpeed={0.8}
           enableDamping

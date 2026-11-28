@@ -85,13 +85,13 @@ describe("Retrograde Rotation", () => {
     it("should identify Venus as retrograde", () => {
       const venus = planetData.find((p) => p.name === "Venus")!;
       expect(venus.rotationSpeedByDays).toBeLessThan(0);
-      expect(venus.rotationSpeedByDays).toBe(-243.025);
+      expect(venus.rotationSpeedByDays).toBe(-243.018);
     });
 
     it("should identify Uranus as retrograde", () => {
       const uranus = planetData.find((p) => p.name === "Uranus")!;
       expect(uranus.rotationSpeedByDays).toBeLessThan(0);
-      expect(uranus.rotationSpeedByDays).toBeCloseTo(-0.7183, 4);
+      expect(uranus.rotationSpeedByDays * 24).toBeCloseTo(-17.247864, 6);
     });
 
     it("should have prograde rotation for other planets", () => {

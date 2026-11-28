@@ -6,23 +6,13 @@ import {
   FULL_CIRCLE_RADIANS,
 } from "@/utils/physics-constants";
 
-describe("Planet Movement Data Reading", () => {
-  /**
-   * **Feature: accurate-physics-calculations, Property 1: Orbital periods are read from planet data**
-   *
-   * For any planet, the calculated orbital speed should be based on planet.orbitalPeriodDays,
-   * not a hardcoded value.
-   */
-  describe("Property 1: Orbital periods are read from planet data", () => {
-    it("should calculate orbital speed from planet.orbitalPeriodDays", () => {
+describe("Catalogue Orbital Periods", () => {
+  describe("Mean angular motion implied by the catalogue", () => {
+    it("should imply a finite, positive mean angular speed for every planet", () => {
       planetData.forEach((planet) => {
-        // Simulate what usePlanetMovement does
-        const orbitalPeriodDays = planet.orbitalPeriodDays;
-        const orbitalPeriodSeconds = orbitalPeriodDays * SECONDS_PER_DAY;
+        const orbitalPeriodSeconds = planet.orbitalPeriodDays * SECONDS_PER_DAY;
         const baseSpeed = FULL_CIRCLE_RADIANS / orbitalPeriodSeconds;
 
-        // Verify the calculation is based on planet data
-        expect(orbitalPeriodDays).toBe(planet.orbitalPeriodDays);
         expect(baseSpeed).toBeGreaterThan(0);
         expect(Number.isFinite(baseSpeed)).toBe(true);
       });
@@ -39,8 +29,7 @@ describe("Planet Movement Data Reading", () => {
       expect(uniqueSpeeds.size).toBe(speeds.length);
     });
 
-    it("should update orbital speed when planet data changes", () => {
-      // Test that changing orbitalPeriodDays changes the calculated speed
+    it("should imply different mean speeds for significantly different periods", () => {
       fc.assert(
         fc.property(
           fc.double({ min: 1, max: 100000, noNaN: true }),
@@ -147,24 +136,24 @@ describe("Planet Movement Data Reading", () => {
       expect(mars.orbitalPeriodDays).toBe(686.98);
     });
 
-    it("should use Jupiter's orbital period of 4332.59 days", () => {
+    it("should use Jupiter's orbital period of 4332.82 days", () => {
       const jupiter = planetData.find((p) => p.name === "Jupiter")!;
-      expect(jupiter.orbitalPeriodDays).toBe(4332.59);
+      expect(jupiter.orbitalPeriodDays).toBe(4332.82);
     });
 
-    it("should use Saturn's orbital period of 10759.22 days", () => {
+    it("should use Saturn's orbital period of 10755.699 days", () => {
       const saturn = planetData.find((p) => p.name === "Saturn")!;
-      expect(saturn.orbitalPeriodDays).toBe(10759.22);
+      expect(saturn.orbitalPeriodDays).toBe(10755.699);
     });
 
-    it("should use Uranus's orbital period of 30688.5 days", () => {
+    it("should use Uranus's orbital period of 30687.153 days", () => {
       const uranus = planetData.find((p) => p.name === "Uranus")!;
-      expect(uranus.orbitalPeriodDays).toBe(30688.5);
+      expect(uranus.orbitalPeriodDays).toBe(30687.153);
     });
 
-    it("should use Neptune's orbital period of 60182 days", () => {
+    it("should use Neptune's orbital period of 60190.03 days", () => {
       const neptune = planetData.find((p) => p.name === "Neptune")!;
-      expect(neptune.orbitalPeriodDays).toBe(60182);
+      expect(neptune.orbitalPeriodDays).toBe(60190.03);
     });
   });
 

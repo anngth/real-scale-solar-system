@@ -4,17 +4,6 @@ import { Html } from "@react-three/drei";
 import { PlanetData } from "@/data/planet-types";
 import { useGetLabelDistance } from "@/hooks/useGetLabelDistance";
 
-const LABELED_PLANETS = new Set([
-  "Mercury",
-  "Venus",
-  "Earth",
-  "Mars",
-  "Jupiter",
-  "Saturn",
-  "Uranus",
-  "Neptune",
-]);
-
 export function PlanetLabel({
   planet,
   onClick,
@@ -29,8 +18,6 @@ export function PlanetLabel({
     onClick(planet);
   };
 
-  if (!LABELED_PLANETS.has(planet.name)) return null;
-
   return (
     <group ref={anchorRef}>
       <group ref={labelOffsetRef}>
@@ -41,12 +28,13 @@ export function PlanetLabel({
             pointerEvents: "auto",
           }}
         >
-          <div
+          <button
+            type="button"
             onClick={handleClick}
             className="bg-black/70 text-white px-2 py-1 rounded text-sm whitespace-nowrap cursor-pointer hover:bg-black/90"
           >
             {planet.name}
-          </div>
+          </button>
         </Html>
       </group>
     </group>

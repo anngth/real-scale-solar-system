@@ -5,17 +5,18 @@
 
 import * as AE from "astronomy-engine";
 import {
-  SECONDS_PER_DAY,
   FULL_CIRCLE_RADIANS,
+  MILLISECONDS_PER_DAY,
 } from "@/utils/physics-constants";
 
-// J2000 epoch: January 1, 2000, 12:00 TT (Terrestrial Time)
+// UTC reference used by the calendar conversion helpers.
 const J2000_EPOCH = new Date("2000-01-01T12:00:00Z");
-const MILLISECONDS_PER_DAY = SECONDS_PER_DAY * 1000;
 
 // Accurate date range for Astronomy Engine calculations
 const MIN_ACCURATE_YEAR = 1700;
 const MAX_ACCURATE_YEAR = 2300;
+export const MIN_SIMULATION_DATE = new Date(MIN_ACCURATE_YEAR, 0, 1, 12);
+export const MAX_SIMULATION_DATE = new Date(MAX_ACCURATE_YEAR, 11, 31, 12);
 
 /**
  * Validate that a date is a valid Date object
