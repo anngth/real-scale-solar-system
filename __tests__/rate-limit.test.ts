@@ -24,9 +24,13 @@ describe("checkRateLimit", () => {
     vi.useRealTimers();
   });
 
-  it("limits requests with the in-memory fallback when Cache API is unavailable", async () => {
+  it.each([
+    { cacheStorage: undefined, ip: "198.51.100.50", runtime: "without CacheStorage" },
+    { cacheStorage: { open: vi.fn() }, ip: "198.51.100.51", runtime: "with standard CacheStorage" },
+  ])("limits requests in memory $runtime", async ({ cacheStorage, ip }) => {
+    vi.stubGlobal("caches", cacheStorage);
     const request = new Request("https://example.com/api/planets/earth", {
-      headers: { "x-forwarded-for": "198.51.100.50" },
+      headers: { "x-forwarded-for": ip },
     });
 
     for (let attempt = 0; attempt < 30; attempt += 1) {
