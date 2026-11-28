@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { sunData } from "@/data/planet-data";
 import { PlanetData } from "@/data/planet-types";
 import { useSimulationSpeed } from "@/features/simulation-control/state/rotation-speed-context";
@@ -8,6 +8,7 @@ import { useSimulationMode } from "@/features/simulation-control/state/simulatio
 
 export function useSolarSystemController() {
   const [selectedPlanet, setSelectedPlanet] = useState<PlanetData | null>(null);
+  const [focusedPlanet, setFocusedPlanet] = useState<PlanetData | null>(null);
   const [controlModalVisible, setControlModalVisible] = useState(true);
   const [showPlanetLabels, setShowPlanetLabels] = useState(true);
   const [showOrbitPath, setShowOrbitPath] = useState(true);
@@ -23,6 +24,7 @@ export function useSolarSystemController() {
   } = useSimulationSpeed();
   const { mode, toggleMode, selectedDate, setSelectedDate } =
     useSimulationMode();
+  const simulationTime = useRef(selectedDate.getTime());
 
   const isDateMode = mode === "date";
   const isPlanetModalOpen = selectedPlanet !== null;
@@ -39,13 +41,30 @@ export function useSolarSystemController() {
     setSelectedPlanet(null);
   }, []);
 
+  const handleFocusPlanet = useCallback((planet: PlanetData) => {
+    setFocusedPlanet(planet);
+    setSelectedPlanet(null);
+  }, []);
+
+  const handleDateChange = useCallback((date: Date) => {
+    const timestamp = date.getTime();
+    if (!Number.isFinite(timestamp)) return;
+    simulationTime.current = timestamp;
+    setSelectedDate(date);
+  }, [setSelectedDate]);
+
   const handleModeToggle = useCallback(() => {
+    if (mode === "speed") {
+      setSelectedDate(new Date(simulationTime.current));
+    }
     toggleMode();
-  }, [toggleMode]);
+  }, [mode, setSelectedDate, toggleMode]);
 
   return useMemo(
     () => ({
       selectedPlanet,
+      focusedPlanet,
+      simulationTime,
       controlModalVisible,
       showPlanetLabels,
       showOrbitPath,
@@ -62,14 +81,17 @@ export function useSolarSystemController() {
       setShowBeltRegions,
       setSimulationSpeed,
       setModalAutoRotate,
-      setSelectedDate,
+      handleDateChange,
+      setFocusedPlanet,
       handlePlanetClick,
       handleSunClick,
       handleCloseInfo,
+      handleFocusPlanet,
       handleModeToggle,
     }),
     [
       selectedPlanet,
+      focusedPlanet,
       controlModalVisible,
       showPlanetLabels,
       showOrbitPath,
@@ -82,10 +104,11 @@ export function useSolarSystemController() {
       isPlanetModalOpen,
       setSimulationSpeed,
       setModalAutoRotate,
-      setSelectedDate,
+      handleDateChange,
       handlePlanetClick,
       handleSunClick,
       handleCloseInfo,
+      handleFocusPlanet,
       handleModeToggle,
     ],
   );

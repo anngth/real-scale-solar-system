@@ -4,9 +4,10 @@ import * as THREE from "three";
 import { memo, useMemo, useRef, useEffect } from "react";
 import { Text } from "@react-three/drei";
 import { BeltData } from "@/features/belt-regions/data/belt-data";
+import { AU_TO_SCENE_UNITS } from "@/utils/physics-constants";
 
 // Scale factor: 1 AU = 1000 units (consistent with planet scaling)
-export const AU_TO_UNITS = 1000;
+export const AU_TO_UNITS = AU_TO_SCENE_UNITS;
 
 interface BeltRegionProps {
   belt: BeltData;

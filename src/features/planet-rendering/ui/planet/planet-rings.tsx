@@ -1,38 +1,28 @@
 "use client";
 
 import { Ring } from "@react-three/drei";
-import * as THREE from "three";
+import { DoubleSide } from "three";
+import type { PlanetData } from "@/data/planet-types";
+import { planetRingBands } from "@/features/planet-rendering/domain/planet-rings";
 
-interface PlanetRingsProps {
-  scaledSize: number;
-  ringColor: string;
-  ringTilt: number;
-  axialTilt: number;
-}
+export function PlanetRings({ planet, radius }: { planet: PlanetData; radius: number }) {
+  const bands = planetRingBands[planet.name];
+  if (!bands) return null;
 
-export function PlanetRings({
-  scaledSize,
-  ringColor,
-  ringTilt,
-  axialTilt,
-}: PlanetRingsProps) {
+  const scale = radius / (planet.diameterInKm / 2);
   return (
-    <Ring
-      args={[scaledSize * 1.4, scaledSize * 2.2, 64]}
-      rotation={[
-        Math.PI / 2 + (axialTilt * Math.PI) / 180,
-        (ringTilt * Math.PI) / 180,
-        0,
-      ]}
-    >
-      <meshStandardMaterial
-        color={ringColor}
-        side={THREE.DoubleSide}
-        transparent
-        opacity={0.8}
-        metalness={0.3}
-        roughness={0.7}
-      />
-    </Ring>
+    <group rotation={[-Math.PI / 2, 0, 0]}>
+      {bands.map(([name, innerRadiusKm, outerRadiusKm, opacity]) => (
+        <Ring key={name} args={[innerRadiusKm * scale, outerRadiusKm * scale, 96]}>
+          <meshBasicMaterial
+            color={planet.ringColor}
+            opacity={opacity}
+            side={DoubleSide}
+            transparent
+            depthWrite={false}
+          />
+        </Ring>
+      ))}
+    </group>
   );
 }

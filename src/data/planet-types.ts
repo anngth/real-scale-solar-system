@@ -20,16 +20,16 @@ export interface PlanetData {
   /** The actual diameter of the planet in kilometers. */
   diameterInKm: number;
 
-  /** The distance of the planet from the Sun in kilometers. */
+  /** The orbital semi-major axis in kilometers. */
   distanceInKm: number;
 
-  /** The distance of the planet from the Sun in Astronomical Units (AU). */
+  /** The orbital semi-major axis in astronomical units (AU). */
   distanceInAU: number;
 
   /** The orbital eccentricity of the planet (0 = circular, 1 = parabolic, >1 = hyperbolic). */
   eccentricity: number;
 
-  /** The axial tilt of the planet in degrees (0 = no tilt, 90 = perpendicular to orbit). */
+  /** Obliquity in degrees, measured from the orbit normal to the spin angular momentum. */
   axialTilt: number;
 
   /** The orbital inclination of the planet in degrees relative to the ecliptic plane (Earth's orbital plane = 0). */
@@ -49,7 +49,7 @@ export interface PlanetData {
 
   /**
    * The time it takes for the planet to complete one orbit around the Sun (numeric value for calculations).
-   * Source: NASA JPL Horizons System
+   * Source: JPL Planetary Physical Parameters
    * @example Mercury: 87.969, Earth: 365.256
    */
   orbitalPeriodDays: number;
@@ -61,7 +61,7 @@ export interface PlanetData {
    */
   orbitalPeriod: string;
 
-  /** The time it takes for the planet to complete one rotation on its axis, in Earth days. */
+  /** Sidereal rotation period in Earth days. Negative values indicate retrograde spin. */
   rotationSpeedByDays: number;
 
   /** The equatorial rotation speed of the planet in kilometers per hour (km/h). */
@@ -79,7 +79,7 @@ export interface PlanetData {
   /** A brief description of the planet. */
   description: string;
 
-  /** The length of a day on the planet. */
+  /** The time from one local noon to the next, or a conventional day length for gas giants. */
   dayLength: string;
 
   /** A fun fact about the planet. */
