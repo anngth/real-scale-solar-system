@@ -6,23 +6,37 @@ import { useMemo, useRef } from "react";
 import { Group, Vector3 } from "three";
 import { kmToSceneUnits } from "@/utils/physics-constants";
 
-const SCREEN_DISTANCE = 0.02;
+/** Gap in CSS pixels between the top of the body's disk and the bottom of its label. */
+const LABEL_GAP_PX = 8;
 
+/**
+ * Keeps a label above its body in screen space. The offset is in pixels,
+ * so the label clears the body at any zoom level, viewport size or view angle.
+ */
 export function useGetLabelDistance({ planet }: { planet: PlanetData }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const radius = kmToSceneUnits(planet.diameterInKm / 2);
   const anchorRef = useRef<Group>(null);
-  const labelOffsetRef = useRef<Group>(null);
-  const worldPos = useMemo(() => new Vector3(), []);
+  const labelRef = useRef<HTMLDivElement>(null);
+  const viewPos = useMemo(() => new Vector3(), []);
+  const lastOffset = useRef(-1);
 
   useFrame(() => {
-    if (!anchorRef.current || !labelOffsetRef.current) return;
+    const anchor = anchorRef.current;
+    const label = labelRef.current;
+    if (!anchor || !label) return;
 
-    anchorRef.current.getWorldPosition(worldPos);
-    const distanceToCamera = camera.position.distanceTo(worldPos);
-    labelOffsetRef.current.position.y =
-      radius + SCREEN_DISTANCE * distanceToCamera;
+    viewPos.setFromMatrixPosition(anchor.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+    const depth = -viewPos.z;
+    if (depth <= 0) return;
+
+    // Projected radius of the body in CSS pixels (perspective camera).
+    const radiusPx = (radius * camera.projectionMatrix.elements[5] * size.height) / (2 * depth);
+    const offset = Math.ceil(radiusPx) + LABEL_GAP_PX;
+    if (offset === lastOffset.current) return;
+    lastOffset.current = offset;
+    label.style.transform = `translate(-50%, calc(-100% - ${offset}px))`;
   });
 
-  return { anchorRef, labelOffsetRef };
+  return { anchorRef, labelRef };
 }
