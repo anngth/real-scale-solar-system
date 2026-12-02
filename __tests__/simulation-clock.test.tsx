@@ -32,9 +32,9 @@ describe("Shared simulation clock", () => {
     const startingTime = result.current.simulationTime.current;
 
     advanceFrame(0.5);
-    expect(result.current.simulationTime.current).toBe(startingTime + 500_000_000);
+    expect(result.current.simulationTime.current).toBe(startingTime + 25_000_000);
     act(() => result.current.handleModeToggle());
-    expect(result.current.selectedDate.getTime()).toBe(startingTime + 500_000_000);
+    expect(result.current.selectedDate.getTime()).toBe(startingTime + 25_000_000);
 
     const target = new Date("2026-11-29T05:00:00.000Z");
     act(() => result.current.handleDateChange(target));

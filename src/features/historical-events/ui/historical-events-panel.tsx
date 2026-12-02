@@ -53,6 +53,8 @@ export function HistoricalEventsPanel({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
+        // Mark it handled so the scene's Esc (leave follow mode) does not also fire.
+        e.preventDefault();
         onClose();
       }
     };

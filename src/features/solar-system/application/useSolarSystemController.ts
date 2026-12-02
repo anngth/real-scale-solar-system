@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sunData } from "@/data/planet-data";
 import { PlanetData } from "@/data/planet-types";
 import { useSimulationSpeed } from "@/features/simulation-control/state/rotation-speed-context";
@@ -46,6 +46,21 @@ export function useSolarSystemController() {
     setSelectedPlanet(null);
   }, []);
 
+  const handleResetFocus = useCallback(() => {
+    setFocusedPlanet(null);
+  }, []);
+
+  // Esc leaves follow mode, unless a modal is open or another control used the key.
+  useEffect(() => {
+    if (!focusedPlanet || selectedPlanet) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      // A panel or popover that already handled this Esc marks it with preventDefault.
+      if (event.key === "Escape" && !event.defaultPrevented) setFocusedPlanet(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [focusedPlanet, selectedPlanet]);
+
   const handleDateChange = useCallback((date: Date) => {
     const timestamp = date.getTime();
     if (!Number.isFinite(timestamp)) return;
@@ -87,6 +102,7 @@ export function useSolarSystemController() {
       handleSunClick,
       handleCloseInfo,
       handleFocusPlanet,
+      handleResetFocus,
       handleModeToggle,
     }),
     [
@@ -109,6 +125,7 @@ export function useSolarSystemController() {
       handleSunClick,
       handleCloseInfo,
       handleFocusPlanet,
+      handleResetFocus,
       handleModeToggle,
     ],
   );

@@ -4,6 +4,7 @@ import { ControlModal } from "@/features/planet-modal/ui/control";
 import { ModeToggleButton } from "@/features/simulation-control/ui/mode-toggle-button";
 import { GitHubButton } from "@/components/button/github-button";
 import { MemoryMonitor } from "@/components/debug/memory-monitor";
+import { PlanetPicker } from "@/features/solar-system/ui/planet-picker";
 import type { SimulationMode } from "@/features/simulation-control/state/simulation-mode-context";
 
 const DatePicker = lazy(() =>
@@ -27,6 +28,7 @@ type SolarSystemOverlaysProps = {
   onFocusPlanet: (planet: PlanetData) => void;
   focusedPlanet: PlanetData | null;
   onResetFocus: () => void;
+  onFlyTo: (planet: PlanetData) => void;
   onModeToggle: () => void;
   onDateChange: (date: Date) => void;
   simulationSpeed: number;
@@ -52,6 +54,7 @@ export function SolarSystemOverlays({
   onFocusPlanet,
   focusedPlanet,
   onResetFocus,
+  onFlyTo,
   onModeToggle,
   onDateChange,
   simulationSpeed,
@@ -82,21 +85,16 @@ export function SolarSystemOverlays({
       {!selectedPlanet && (
         <div className="absolute top-4 left-4 z-buttons flex items-center gap-2">
           <ModeToggleButton mode={mode} onToggle={onModeToggle} />
-          {focusedPlanet && (
-            <button
-              type="button"
-              onClick={onResetFocus}
-              className="rounded-md bg-black/80 px-3 py-2 text-sm text-white hover:bg-gray-800"
-            >
-              System overview
-            </button>
-          )}
         </div>
+      )}
+
+      {!selectedPlanet && (
+        <PlanetPicker focusedPlanet={focusedPlanet} onSelect={onFlyTo} onOverview={onResetFocus} />
       )}
 
       {isDateMode && !selectedPlanet && (
         <div
-          className="absolute top-16 left-4 z-controls animate-in fade-in duration-500"
+          className="absolute top-28 left-4 z-controls lg:top-16 animate-in fade-in duration-500"
           style={{ animation: "fadeIn 500ms ease-in-out" }}
         >
           <Suspense fallback={<span role="status" className="text-sm text-white">Loading date controls…</span>}>
@@ -126,6 +124,7 @@ export function SolarSystemOverlays({
         <div className="absolute bottom-4 left-4 hidden rounded-md bg-black/80 p-2 text-xs text-white sm:block">
           <div className="flex flex-col space-y-1">
             <p>• Click objects for info</p>
+            <p>• Pick a name above to fly there · Esc to return</p>
           </div>
         </div>
       )}

@@ -11,6 +11,7 @@ import { useScenePlanetMaterial } from "@/features/planet-rendering/application/
 import { PlanetRings } from "./planet-rings";
 import { OrbitPath } from "./orbit-path";
 import { PlanetAtmosphericGlow } from "./planet-atmospheric-glow";
+import { PlanetHitTarget } from "./planet-hit-target";
 
 import { PLANET_BODY_MAP } from "@/utils/astronomy-calculations";
 import { kmToSceneUnits } from "@/utils/physics-constants";
@@ -53,7 +54,12 @@ export const Planet = memo(function Planet({
   return (
     <>
       {showOrbitPath && (
-        <OrbitPath body={body} simulationTime={simulationTime} isDateMode={isDateMode} />
+        <OrbitPath
+          body={body}
+          simulationTime={simulationTime}
+          isDateMode={isDateMode}
+          bodyRef={orbitRef}
+        />
       )}
       <group ref={orbitRef}>
         <group ref={surfaceRef}>
@@ -74,6 +80,8 @@ export const Planet = memo(function Planet({
           planetSize={radius}
           planetName={planet.name}
         />
+
+        <PlanetHitTarget planet={planet} onClick={onClick} />
 
         {showLabels && <PlanetLabel planet={planet} onClick={onClick} />}
       </group>
