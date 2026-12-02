@@ -11,7 +11,7 @@ export function PlanetLabel({
   planet: PlanetData;
   onClick: (planet: PlanetData) => void;
 }) {
-  const { anchorRef, labelOffsetRef } = useGetLabelDistance({ planet });
+  const { anchorRef, labelRef } = useGetLabelDistance({ planet });
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -20,23 +20,19 @@ export function PlanetLabel({
 
   return (
     <group ref={anchorRef}>
-      <group ref={labelOffsetRef}>
-        <Html
-          center
-          zIndexRange={[10, 0]}
-          style={{
-            pointerEvents: "auto",
-          }}
-        >
+      {/* Anchored at the body's center; the hook lifts the label above the disk in pixels. */}
+      <Html zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+        <div ref={labelRef} style={{ transform: "translate(-50%, calc(-100% - 8px))" }}>
           <button
             type="button"
             onClick={handleClick}
+            style={{ pointerEvents: "auto" }}
             className="bg-black/70 text-white px-2 py-1 rounded text-sm whitespace-nowrap cursor-pointer hover:bg-black/90"
           >
             {planet.name}
           </button>
-        </Html>
-      </group>
+        </div>
+      </Html>
     </group>
   );
 }
