@@ -1,11 +1,11 @@
 # ============================================
 # Vinext (Next.js API on Vite) — multi-stage Docker build
 # ============================================
-# Unlike `next build` + `output: "standalone"`, Vinext runs `vinext build` (Vite).
+# Build in Node mode so the output can run outside Cloudflare Workers.
 # Production output: dist/client, dist/server — served by `vinext start`.
 #
 # Node.js: bump NODE_VERSION to the current LTS slim image when you maintain this file.
-ARG NODE_VERSION=24.13.0-slim
+ARG NODE_VERSION=24.22.3-slim
 
 # ============================================
 # Stage 1: Dependencies
@@ -16,13 +16,13 @@ WORKDIR /app
 
 RUN corepack enable pnpm
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc* ./
+COPY package.json pnpm-lock.yaml .npmrc ./
 
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
 
 # ============================================
-# Stage 2: Build (vinext build)
+# Stage 2: Build for Node.js
 # ============================================
 FROM node:${NODE_VERSION} AS builder
 
@@ -36,7 +36,7 @@ COPY . .
 ENV NODE_ENV=production
 
 RUN --mount=type=cache,target=/app/node_modules/.vite \
-    pnpm run build
+    pnpm run build:node
 
 # ============================================
 # Stage 3: Run (vinext start → Node prod server)
@@ -51,7 +51,7 @@ ENV NODE_ENV=production
 ENV PORT=3000
 # vinext start defaults hostname to 0.0.0.0; PORT is respected from env
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc* ./
+COPY package.json pnpm-lock.yaml .npmrc ./
 
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --prod
