@@ -1,3 +1,5 @@
+/// <reference types="vitest/jsdom" />
+
 /**
  * Fetch with Fallback Tests
  * Property-based and unit tests for API fetch with fallback
@@ -57,6 +59,8 @@ describe("Fetch with Fallback", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    // Use the browser storage from jsdom when Node exposes its own global.
+    vi.stubGlobal("localStorage", jsdom.window.localStorage);
     clearAPICache();
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -64,6 +68,7 @@ describe("Fetch with Fallback", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   // **Feature: planet-catalog-api, Property 8: API failures trigger fallback**

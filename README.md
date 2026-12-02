@@ -55,7 +55,7 @@ Interactive 3D solar system simulation with true-to-scale visualization, two sim
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22.12+ on the 22.x line, or Node.js 24+. CI and Docker use Node.js 24 LTS.
 - pnpm 10+
 
 ### Install
@@ -82,9 +82,10 @@ pnpm dev
 ## Scripts
 
 - `pnpm dev` - run dev server
-- `pnpm build` - production build
-- `pnpm start` - start production server
-- `pnpm deploy` - deploy flow via Vinext
+- `pnpm build` - production build for Cloudflare Workers
+- `pnpm build:node` - production build for Node.js and Docker
+- `pnpm start` - start the Node.js production server after `pnpm build:node`
+- `pnpm run deploy` - build and deploy to Cloudflare Workers with Wrangler
 - `pnpm lint` - ESLint
 - `pnpm test` - Vitest run once
 - `pnpm test:watch` - Vitest watch

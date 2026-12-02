@@ -2,7 +2,7 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import vinext from "vinext";
 import { defineConfig } from "vite";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   resolve: {
     dedupe: [
       "react",
@@ -23,8 +23,10 @@ export default defineConfig({
   },
   plugins: [
     vinext(),
-    cloudflare({
+    mode !== "node" && cloudflare({
+      // A default Wrangler config would also make Vinext require this plugin in Node mode.
+      configPath: "wrangler.cloudflare.jsonc",
       viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
     }),
   ],
-});
+}));

@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        NODE_VERSION: ${NODE_VERSION:-24.13.0-slim}
+        NODE_VERSION: ${NODE_VERSION:-24.22.3-slim}
     init: true
     restart: unless-stopped
     ports:
