@@ -13,7 +13,14 @@ const LABEL_GAP_PX = 8;
  * Keeps a label above its body in screen space. The offset is in pixels,
  * so the label clears the body at any zoom level, viewport size or view angle.
  */
-export function useGetLabelDistance({ planet }: { planet: PlanetData }) {
+export function useGetLabelDistance({
+  planet,
+  minClearancePx = 0,
+}: {
+  planet: PlanetData;
+  /** Keep the label at least this far above the center, e.g. to clear a marker or glow. */
+  minClearancePx?: number;
+}) {
   const { camera, size } = useThree();
   const radius = kmToSceneUnits(planet.diameterInKm / 2);
   const anchorRef = useRef<Group>(null);
@@ -32,7 +39,7 @@ export function useGetLabelDistance({ planet }: { planet: PlanetData }) {
 
     // Projected radius of the body in CSS pixels (perspective camera).
     const radiusPx = (radius * camera.projectionMatrix.elements[5] * size.height) / (2 * depth);
-    const offset = Math.ceil(radiusPx) + LABEL_GAP_PX;
+    const offset = Math.ceil(Math.max(radiusPx, minClearancePx)) + LABEL_GAP_PX;
     if (offset === lastOffset.current) return;
     lastOffset.current = offset;
     label.style.transform = `translate(-50%, calc(-100% - ${offset}px))`;

@@ -10,6 +10,7 @@ import { usePlanetMovement } from "@/features/planet-rendering/application/usePl
 import { useScenePlanetMaterial } from "@/features/planet-rendering/application/useScenePlanetMaterial";
 import { kmToSceneUnits } from "@/utils/physics-constants";
 import { PlanetLabel } from "./planet-label";
+import { SunGlow } from "./sun-glow";
 
 interface SunProps {
   onClick?: () => void;
@@ -34,6 +35,7 @@ export function Sun({ onClick, simulationTime, showLabel }: SunProps) {
         <Sphere onBeforeRender={onBeforeRender} args={[radius, 64, 64]}>
           <primitive object={material} attach="material" />
         </Sphere>
+        <SunGlow onClick={onClick} />
       </group>
       {showLabel && onClick && <PlanetLabel planet={sunData} onClick={onClick} />}
       <pointLight position={[0, 0, 0]} intensity={1.5} distance={3000} decay={1} />

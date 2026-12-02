@@ -7,6 +7,8 @@ import { useSolarSystemController } from "@/features/solar-system/application/us
 import { SceneContent } from "@/features/solar-system/ui/scene-content";
 import { SolarSystemOverlays } from "@/features/solar-system/ui/overlays";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { BASE_NEAR_PLANE } from "@/features/solar-system/application/useCameraNavigation";
+import { OVERVIEW_CAMERA_POSITION } from "@/features/solar-system/domain/camera-flight";
 
 function SolarSystemContent() {
   const controller = useSolarSystemController();
@@ -17,7 +19,7 @@ function SolarSystemContent() {
   return (
     <div className="w-full h-screen relative bg-gradient-to-b from-black via-gray-900 to-black overflow-hidden">
       <Canvas
-        camera={{ position: [0, 2000, 4000], fov: 60, near: 0.001, far: 120000 }}
+        camera={{ position: OVERVIEW_CAMERA_POSITION, fov: 60, near: BASE_NEAR_PLANE, far: 120000 }}
         gl={{ logarithmicDepthBuffer: true }}
         dpr={isMobile && movingCamera ? 1 : [1, isMobile ? 1.5 : 2]}
         frameloop={isPlanetModalOpen ? "never" : "always"}
@@ -46,7 +48,8 @@ function SolarSystemContent() {
         onCloseInfo={controller.handleCloseInfo}
         onFocusPlanet={controller.handleFocusPlanet}
         focusedPlanet={controller.focusedPlanet}
-        onResetFocus={() => controller.setFocusedPlanet(null)}
+        onResetFocus={controller.handleResetFocus}
+        onFlyTo={controller.setFocusedPlanet}
         onModeToggle={controller.handleModeToggle}
         onDateChange={controller.handleDateChange}
         simulationSpeed={controller.simulationSpeed}

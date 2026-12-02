@@ -1,8 +1,9 @@
 import { Body } from "astronomy-engine";
-import { MathUtils, Vector3 } from "three";
+import { Line3, MathUtils, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { planetData, sunData } from "@/data/planet-data";
 import {
+  createFocusedOrbit,
   createOsculatingOrbit,
   getSceneOrientation,
   getScenePosition,
@@ -48,6 +49,26 @@ describe("Heliocentric scene coordinates", () => {
     expect(points[0].distanceTo(getScenePosition(Body.Mercury, auditDate))).toBeLessThan(1e-8);
     expect(Math.min(...distances)).toBeCloseTo(0.3075, 3);
     expect(Math.max(...distances)).toBeCloseTo(0.4667, 3);
+  });
+
+  it("keeps a focused orbit line within a sliver of a planet radius of the planet's path", () => {
+    const points = createFocusedOrbit(Body.Mars, auditDate);
+    const marsRadius = kmToSceneUnits(planetData.find((p) => p.name === "Mars")!.diameterInKm / 2);
+    // Points are stored as float32 (as the GPU buffer is), ~1e-4 units at 1.5 AU.
+    expect(points[0].distanceTo(getScenePosition(Body.Mars, auditDate))).toBeLessThan(2e-4);
+
+    const segment = new Line3();
+    const closest = new Vector3();
+    const distanceToLine = (point: Vector3) => Math.min(...points.map((start, index) => {
+      segment.set(start, points[(index + 1) % points.length]);
+      return segment.closestPointToPoint(point, true, closest).distanceTo(point);
+    }));
+
+    // Where Mars is 1 hour earlier/later (~0.6 scene units away) must still sit on the line.
+    for (const hours of [-1, 1]) {
+      const later = new Date(auditDate.getTime() + hours * 3_600_000);
+      expect(distanceToLine(getScenePosition(Body.Mars, later))).toBeLessThan(marsRadius * 0.01);
+    }
   });
 });
 

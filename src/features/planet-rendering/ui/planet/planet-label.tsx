@@ -3,6 +3,7 @@
 import { Html } from "@react-three/drei";
 import { PlanetData } from "@/data/planet-types";
 import { useGetLabelDistance } from "@/hooks/useGetLabelDistance";
+import { SUN_GLOW_MIN_PX } from "./sun-glow";
 
 export function PlanetLabel({
   planet,
@@ -11,7 +12,11 @@ export function PlanetLabel({
   planet: PlanetData;
   onClick: (planet: PlanetData) => void;
 }) {
-  const { anchorRef, labelRef } = useGetLabelDistance({ planet });
+  const { anchorRef, labelRef } = useGetLabelDistance({
+    planet,
+    // The Sun's glow is visibly bright out to about a third of its diameter.
+    minClearancePx: planet.name === "Sun" ? SUN_GLOW_MIN_PX / 3 : 0,
+  });
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
