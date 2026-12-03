@@ -8,6 +8,7 @@ import {
   useCallback,
 } from "react";
 import type { ReactNode, Dispatch, SetStateAction } from "react";
+import { clampSpeed } from "@/features/simulation-control/domain/speed-scale";
 
 interface SimulationSpeedContextType {
   simulationSpeed: number;
@@ -23,8 +24,6 @@ const SimulationSpeedContext = createContext<
   SimulationSpeedContextType | undefined
 >(undefined);
 
-const MAX_SPEED = 10_000_000;
-const MIN_SPEED = 1;
 
 export function SimulationSpeedProvider({ children }: { children: ReactNode }) {
   const [simulationSpeed, setSimulationSpeedState] =
@@ -33,17 +32,8 @@ export function SimulationSpeedProvider({ children }: { children: ReactNode }) {
   const [modalAutoRotate, setModalAutoRotateState] = useState<boolean>(true);
 
   const setSimulationSpeed = useCallback((speed: number) => {
-    let validSpeed = Number.isFinite(speed) ? speed : MIN_SPEED;
-    validSpeed = Math.max(MIN_SPEED, Math.min(MAX_SPEED, validSpeed));
-
-    if (validSpeed > MIN_SPEED && validSpeed < MAX_SPEED) {
-      validSpeed =
-        validSpeed >= 100
-          ? Math.round(validSpeed / 100) * 100
-          : Math.round(validSpeed);
-    }
-
-    setSimulationSpeedState(validSpeed);
+    // Keep typed speeds exact (whole numbers); the slider rounds its own values.
+    setSimulationSpeedState(Math.round(clampSpeed(speed)));
   }, []);
 
   const setModalAutoRotate = useCallback((enabled: boolean) => {

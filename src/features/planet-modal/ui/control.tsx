@@ -2,6 +2,14 @@
 
 import { useState, useEffect, type ChangeEvent } from "react";
 import { Settings, X } from "lucide-react";
+import {
+  MAX_SPEED,
+  MIN_SPEED,
+  SPEED_SLIDER_STEPS,
+  SPEED_TICKS,
+  sliderToSpeed,
+  speedToSlider,
+} from "@/features/simulation-control/domain/speed-scale";
 
 interface SpeedControlProps {
   simulationSpeed: number;
@@ -65,10 +73,9 @@ export function ControlModal({
     setInputValue(formatNumber(simulationSpeed));
   }, [simulationSpeed]);
 
+  // The slider is logarithmic (see speed-scale): its value is a track position.
   const handleSpeedChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const rawValue = e.target.value;
-    const parsedValue = Number.parseInt(rawValue);
-    onSpeedChange(parsedValue);
+    onSpeedChange(sliderToSpeed(Number(e.target.value)));
   };
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -86,12 +93,12 @@ export function ControlModal({
 
   const handleInputBlur = () => {
     const numValue = parseNumber(inputValue);
-    if (Number.isNaN(numValue) || numValue < 1) {
-      setInputValue(formatNumber(1));
-      onSpeedChange(1);
-    } else if (numValue > 10000000) {
-      setInputValue(formatNumber(10000000));
-      onSpeedChange(10000000);
+    if (Number.isNaN(numValue) || numValue < MIN_SPEED) {
+      setInputValue(formatNumber(MIN_SPEED));
+      onSpeedChange(MIN_SPEED);
+    } else if (numValue > MAX_SPEED) {
+      setInputValue(formatNumber(MAX_SPEED));
+      onSpeedChange(MAX_SPEED);
     } else {
       setInputValue(formatNumber(numValue));
       onSpeedChange(numValue);
@@ -148,7 +155,7 @@ export function ControlModal({
     <>
       {isPanelVisible ? (
         <div
-          className="control-enter fixed bottom-4 right-4 bg-black/80 text-white p-3 rounded-lg backdrop-blur-sm border border-white/20 shadow-lg shadow-blue-500/10 z-controls w-[380px]"
+          className="control-enter fixed bottom-4 right-4 bg-black/80 text-white p-3 rounded-lg backdrop-blur-sm border border-white/20 shadow-lg shadow-blue-500/10 z-controls w-[380px] max-w-[calc(100vw-2rem)]"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between mb-2">
@@ -169,19 +176,38 @@ export function ControlModal({
 
           <div className="space-y-2">
             {/* Slider and Input */}
-            <div className="flex items-center gap-2">
-              <input
-                type="range"
-                min="1"
-                max="10000000"
-                step="1"
-                value={simulationSpeed}
-                onChange={handleSpeedChange}
-                disabled={disabled}
-                className={`flex-1 h-2 bg-gray-700 rounded-lg appearance-none ${
-                  disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
-                }`}
-              />
+            <div className="flex items-start gap-2">
+              <div className="flex-1">
+                <input
+                  type="range"
+                  min={0}
+                  max={SPEED_SLIDER_STEPS}
+                  step={1}
+                  value={speedToSlider(simulationSpeed)}
+                  onChange={handleSpeedChange}
+                  disabled={disabled}
+                  aria-label="Simulation speed"
+                  aria-valuetext={`×${simulationSpeed.toLocaleString()}`}
+                  className={`w-full h-2 bg-gray-700 rounded-lg appearance-none ${
+                    disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+                  }`}
+                />
+                {/* Log scale: 1–100K takes most of the track, where motion differences show. */}
+                <div className="relative mt-1 h-3 text-[10px] text-gray-400" aria-hidden="true">
+                  {SPEED_TICKS.map(({ speed, label }) => {
+                    const percent = (speedToSlider(speed) / SPEED_SLIDER_STEPS) * 100;
+                    return (
+                      <span
+                        key={speed}
+                        className="absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-full"
+                        style={{ left: `${percent}%` }}
+                      >
+                        {label}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
               <input
                 type="text"
                 value={inputValue}
@@ -189,8 +215,8 @@ export function ControlModal({
                 onBlur={handleInputBlur}
                 onKeyDown={handleInputKeyDown}
                 disabled={disabled}
-                min="1"
-                max="10000000"
+                min={MIN_SPEED}
+                max={MAX_SPEED}
                 className={`w-20 px-2 py-1 text-xs bg-gray-800 border border-gray-600 rounded text-white text-right ${
                   disabled
                     ? "opacity-50 cursor-not-allowed"

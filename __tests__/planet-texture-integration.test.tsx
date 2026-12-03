@@ -22,6 +22,9 @@ import { PlanetData } from "@/data/planet-types";
 import { textureCache } from "@/utils/texture-cache";
 import { PLANET_TEXTURES } from "@/lib/planet-textures/texture-config";
 
+/** Planet reads the simulation clock from a ref; a fixed instant keeps renders deterministic. */
+const TEST_SIMULATION_TIME = { current: Date.UTC(2026, 0, 1) };
+
 describe("Planet Component - Texture Integration", () => {
   beforeEach(() => {
     // Clear texture cache before each test
@@ -40,7 +43,8 @@ describe("Planet Component - Texture Integration", () => {
         <Canvas>
           <Planet
             planet={planet}
-            simulationSpeed={1}
+            simulationTime={TEST_SIMULATION_TIME}
+            isDateMode={false}
             onClick={mockOnClick}
             showLabels={false}
             showOrbitPath={false}
@@ -73,7 +77,8 @@ describe("Planet Component - Texture Integration", () => {
       <Canvas>
         <Planet
           planet={sunData}
-          simulationSpeed={1}
+          simulationTime={TEST_SIMULATION_TIME}
+          isDateMode={false}
           onClick={mockOnClick}
           showLabels={false}
           showOrbitPath={false}
@@ -107,7 +112,8 @@ describe("Planet Component - Texture Integration", () => {
         <Canvas>
           <Planet
             planet={planet}
-            simulationSpeed={1}
+            simulationTime={TEST_SIMULATION_TIME}
+            isDateMode={false}
             onClick={mockOnClick}
             showLabels={true}
             showOrbitPath={true}
@@ -140,7 +146,8 @@ describe("Planet Component - Texture Integration", () => {
       <Canvas>
         <Planet
           planet={earth}
-          simulationSpeed={1}
+          simulationTime={TEST_SIMULATION_TIME}
+          isDateMode={false}
           onClick={mockOnClick}
           showLabels={false}
           showOrbitPath={false}
@@ -211,7 +218,8 @@ describe("Planet Component - Texture Integration", () => {
       <Canvas>
         <Planet
           planet={fakePlanet}
-          simulationSpeed={1}
+          simulationTime={TEST_SIMULATION_TIME}
+          isDateMode={false}
           onClick={mockOnClick}
           showLabels={false}
           showOrbitPath={false}
@@ -244,7 +252,8 @@ describe("Planet Component - Texture Integration", () => {
       <Canvas>
         <Planet
           planet={earth}
-          simulationSpeed={1}
+          simulationTime={TEST_SIMULATION_TIME}
+          isDateMode={false}
           onClick={mockOnClick}
           showLabels={false}
           showOrbitPath={false}
@@ -256,7 +265,8 @@ describe("Planet Component - Texture Integration", () => {
       <Canvas>
         <Planet
           planet={earth}
-          simulationSpeed={1}
+          simulationTime={TEST_SIMULATION_TIME}
+          isDateMode={false}
           onClick={mockOnClick}
           showLabels={false}
           showOrbitPath={false}
@@ -289,7 +299,8 @@ describe("Planet Component - Texture Integration", () => {
       <Canvas>
         <Planet
           planet={mars}
-          simulationSpeed={1}
+          simulationTime={TEST_SIMULATION_TIME}
+          isDateMode={false}
           onClick={mockOnClick}
           showLabels={false}
           showOrbitPath={false}

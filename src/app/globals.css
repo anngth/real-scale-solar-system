@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+/*
+ * Named z-index layers. Tailwind v4 does not read tailwind.config.ts (there is no
+ * @config), so the zIndex extension there never produced these classes and every
+ * panel stacked at z-index auto, under the 3D labels. Keep in sync with that config.
+ */
+@utility z-buttons {
+  z-index: 50;
+}
+@utility z-modal {
+  z-index: 1000;
+}
+@utility z-controls {
+  z-index: 1001;
+}
+
 body {
   font-family: Arial, Helvetica, sans-serif;
 }
