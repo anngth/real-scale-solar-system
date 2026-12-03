@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, type ChangeEvent } from "react";
+import { useState, useEffect, type ChangeEvent, type ReactNode } from "react";
 import { Settings, X } from "lucide-react";
 import {
   MAX_SPEED,
@@ -30,6 +30,8 @@ interface SpeedControlProps {
   onToggleModalAutoRotate?: (enabled: boolean) => void;
   /** Whether planet modal is currently open */
   isPlanetModalOpen?: boolean;
+  /** Extra status shown under the speed info (e.g. the simulated date). */
+  children?: ReactNode;
 }
 
 // Format number with commas - stable helper function
@@ -52,6 +54,7 @@ export function ControlModal({
   modalAutoRotate = true,
   onToggleModalAutoRotate,
   isPlanetModalOpen = false,
+  children,
 }: SpeedControlProps) {
   const [internalPanelVisible, setInternalPanelVisible] = useState(
     isVisible ?? true,
@@ -232,6 +235,8 @@ export function ControlModal({
               <span>{getTimeConversion(simulationSpeed)}</span>
               <span>Earth: {getEarthOrbitTime(simulationSpeed)}</span>
             </div>
+
+            {children}
 
             {/* Toggles in one row */}
             {(onTogglePlanetLabels ||

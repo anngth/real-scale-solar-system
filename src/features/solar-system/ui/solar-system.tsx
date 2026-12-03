@@ -52,6 +52,8 @@ function SolarSystemContent() {
         onFlyTo={controller.setFocusedPlanet}
         onModeToggle={controller.handleModeToggle}
         onDateChange={controller.handleDateChange}
+        simulationTime={controller.simulationTime}
+        onResetToToday={controller.handleResetToToday}
         simulationSpeed={controller.simulationSpeed}
         onSpeedChange={controller.setSimulationSpeed}
         controlModalVisible={controller.controlModalVisible}

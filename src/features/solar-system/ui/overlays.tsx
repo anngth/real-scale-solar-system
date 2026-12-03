@@ -1,10 +1,11 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type RefObject } from "react";
 import { PlanetData } from "@/data/planet-types";
 import { ControlModal } from "@/features/planet-modal/ui/control";
 import { ModeToggleButton } from "@/features/simulation-control/ui/mode-toggle-button";
 import { GitHubButton } from "@/components/button/github-button";
 import { MemoryMonitor } from "@/components/debug/memory-monitor";
 import { PlanetPicker } from "@/features/solar-system/ui/planet-picker";
+import { SimulationDateReadout } from "@/features/simulation-control/ui/simulation-date-readout";
 import type { SimulationMode } from "@/features/simulation-control/state/simulation-mode-context";
 
 const DatePicker = lazy(() =>
@@ -31,6 +32,8 @@ type SolarSystemOverlaysProps = {
   onFlyTo: (planet: PlanetData) => void;
   onModeToggle: () => void;
   onDateChange: (date: Date) => void;
+  simulationTime: RefObject<number>;
+  onResetToToday: () => void;
   simulationSpeed: number;
   onSpeedChange: (speed: number) => void;
   controlModalVisible: boolean;
@@ -57,6 +60,8 @@ export function SolarSystemOverlays({
   onFlyTo,
   onModeToggle,
   onDateChange,
+  simulationTime,
+  onResetToToday,
   simulationSpeed,
   onSpeedChange,
   controlModalVisible,
@@ -118,7 +123,11 @@ export function SolarSystemOverlays({
         modalAutoRotate={modalAutoRotate}
         onToggleModalAutoRotate={onToggleModalAutoRotate}
         isPlanetModalOpen={selectedPlanet !== null}
-      />
+      >
+        {!isDateMode && (
+          <SimulationDateReadout simulationTime={simulationTime} onResetToToday={onResetToToday} />
+        )}
+      </ControlModal>
 
       {!selectedPlanet && (
         <div className="absolute bottom-4 left-4 hidden rounded-md bg-black/80 p-2 text-xs text-white sm:block">
