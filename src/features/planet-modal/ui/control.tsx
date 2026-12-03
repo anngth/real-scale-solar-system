@@ -192,7 +192,7 @@ export function ControlModal({
                     disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
                   }`}
                 />
-                {/* Log scale: 1–100K takes most of the track, where motion differences show. */}
+                {/* Log scale: 1–100K takes 60% of the track, where motion differences show. */}
                 <div className="relative mt-1 h-3 text-[10px] text-gray-400" aria-hidden="true">
                   {SPEED_TICKS.map(({ speed, label }) => {
                     const percent = (speedToSlider(speed) / SPEED_SLIDER_STEPS) * 100;
