@@ -10,7 +10,6 @@ import { usePlanetMovement } from "@/features/planet-rendering/application/usePl
 import { useScenePlanetMaterial } from "@/features/planet-rendering/application/useScenePlanetMaterial";
 import { PlanetRings } from "./planet-rings";
 import { OrbitPath } from "./orbit-path";
-import { PlanetAtmosphericGlow } from "./planet-atmospheric-glow";
 import { PlanetHitTarget } from "./planet-hit-target";
 
 import { PLANET_BODY_MAP } from "@/utils/astronomy-calculations";
@@ -74,12 +73,6 @@ export const Planet = memo(function Planet({
             <PlanetRings planet={planet} radius={radius} />
           )}
         </group>
-
-        {/* Atmospheric glow effect */}
-        <PlanetAtmosphericGlow
-          planetSize={radius}
-          planetName={planet.name}
-        />
 
         <PlanetHitTarget planet={planet} onClick={onClick} />
 
