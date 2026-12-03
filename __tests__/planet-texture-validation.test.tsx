@@ -22,6 +22,9 @@ import { sunData, planetData } from "@/data/planet-data";
 import { textureCache } from "@/utils/texture-cache";
 import { PLANET_TEXTURES } from "@/lib/planet-textures/texture-config";
 
+/** Planet reads the simulation clock from a ref; a fixed instant keeps renders deterministic. */
+const TEST_SIMULATION_TIME = { current: Date.UTC(2026, 0, 1) };
+
 describe("Task 9.1: Visual Validation Tests", () => {
   beforeEach(() => {
     textureCache.clear();
@@ -137,7 +140,8 @@ describe("Task 9.1: Visual Validation Tests", () => {
         <Canvas>
           <Planet
             planet={body}
-            simulationSpeed={1}
+            simulationTime={TEST_SIMULATION_TIME}
+            isDateMode={false}
             onClick={mockOnClick}
             showLabels={false}
             showOrbitPath={false}
@@ -229,7 +233,8 @@ describe("Task 9.4: Performance Testing", () => {
       <Canvas>
         <Planet
           planet={earth}
-          simulationSpeed={1}
+          simulationTime={TEST_SIMULATION_TIME}
+          isDateMode={false}
           onClick={mockOnClick}
           showLabels={false}
           showOrbitPath={false}
@@ -265,7 +270,8 @@ describe("Task 9.4: Performance Testing", () => {
         <Canvas>
           <Planet
             planet={body}
-            simulationSpeed={1}
+            simulationTime={TEST_SIMULATION_TIME}
+            isDateMode={false}
             onClick={mockOnClick}
             showLabels={false}
             showOrbitPath={false}
@@ -305,7 +311,8 @@ describe("Task 9.4: Performance Testing", () => {
         <Canvas>
           <Planet
             planet={mars}
-            simulationSpeed={1}
+            simulationTime={TEST_SIMULATION_TIME}
+            isDateMode={false}
             onClick={mockOnClick}
             showLabels={false}
             showOrbitPath={false}
@@ -335,7 +342,8 @@ describe("Task 9.4: Performance Testing", () => {
       <Canvas>
         <Planet
           planet={jupiter}
-          simulationSpeed={1}
+          simulationTime={TEST_SIMULATION_TIME}
+          isDateMode={false}
           onClick={mockOnClick}
           showLabels={false}
           showOrbitPath={false}
@@ -353,7 +361,8 @@ describe("Task 9.4: Performance Testing", () => {
       <Canvas>
         <Planet
           planet={jupiter}
-          simulationSpeed={1}
+          simulationTime={TEST_SIMULATION_TIME}
+          isDateMode={false}
           onClick={mockOnClick}
           showLabels={false}
           showOrbitPath={false}
@@ -386,7 +395,8 @@ describe("Task 9.4: Performance Testing", () => {
         <Canvas>
           <Planet
             planet={planet}
-            simulationSpeed={1}
+            simulationTime={TEST_SIMULATION_TIME}
+            isDateMode={false}
             onClick={mockOnClick}
             showLabels={false}
             showOrbitPath={false}
@@ -439,7 +449,8 @@ describe("Task 9.4: Performance Testing", () => {
         <Canvas>
           <Planet
             planet={body}
-            simulationSpeed={1}
+            simulationTime={TEST_SIMULATION_TIME}
+            isDateMode={false}
             onClick={mockOnClick}
             showLabels={false}
             showOrbitPath={false}

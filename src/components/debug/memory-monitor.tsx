@@ -249,7 +249,7 @@ export function MemoryMonitor() {
     return (
       <button
         onClick={() => setIsVisible(true)}
-        className="fixed bottom-24 left-4 bg-gray-800 text-white px-3 py-1 rounded text-xs hover:bg-gray-700"
+        className="fixed bottom-24 left-4 hidden sm:block bg-gray-800 text-white px-3 py-1 rounded text-xs hover:bg-gray-700"
       >
         Memory Monitor
       </button>
@@ -257,7 +257,7 @@ export function MemoryMonitor() {
   }
 
   return (
-    <div className="fixed bottom-24 left-4 bg-gray-900 text-white p-4 rounded-lg shadow-lg w-[320px]">
+    <div className="fixed bottom-24 left-4 hidden sm:block bg-gray-900 text-white p-4 rounded-lg shadow-lg w-[320px]">
       <div className="flex justify-between items-center mb-3">
         <h3 className="text-sm font-semibold">Memory Monitor</h3>
         <button

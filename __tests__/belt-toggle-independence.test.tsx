@@ -43,9 +43,7 @@ describe("Belt Toggle Independence", () => {
               />,
             );
 
-            const beltButton = screen.getByRole("switch", {
-              name: /toggle belt regions/i,
-            });
+            const beltButton = screen.getByLabelText("Toggle belt regions");
 
             // Click belt toggle multiple times
             for (let i = 0; i < toggleCount; i++) {
@@ -85,9 +83,7 @@ describe("Belt Toggle Independence", () => {
               />,
             );
 
-            const orbitButton = screen.getByRole("switch", {
-              name: /toggle orbit path/i,
-            });
+            const orbitButton = screen.getByLabelText("Toggle orbit path");
 
             // Click orbit toggle multiple times
             for (let i = 0; i < toggleCount; i++) {
@@ -116,9 +112,7 @@ describe("Belt Toggle Independence", () => {
         />,
       );
 
-      const beltButton = screen.getByRole("switch", {
-        name: /toggle belt regions/i,
-      });
+      const beltButton = screen.getByLabelText("Toggle belt regions");
       fireEvent.click(beltButton);
 
       // Should be called with opposite of current state
@@ -134,10 +128,11 @@ describe("Belt Toggle Independence", () => {
         />,
       );
 
-      const beltButton = screen.getByRole("switch", {
-        name: /toggle belt regions/i,
-      });
+      const beltButton = screen.getByLabelText("Toggle belt regions");
 
+      // Label queries are used throughout (getByRole is ~10× slower and made the
+      // property tests time out under load), so check the role once here.
+      expect(beltButton).toHaveAttribute("role", "switch");
       // Default state should be true (pressed)
       expect(beltButton).toHaveAttribute("aria-pressed", "true");
     });
@@ -177,15 +172,11 @@ describe("Belt Toggle Independence", () => {
 
             for (const isBeltToggle of toggleSequence) {
               if (isBeltToggle) {
-                const beltButton = screen.getByRole("switch", {
-                  name: /toggle belt regions/i,
-                });
+                const beltButton = screen.getByLabelText("Toggle belt regions");
                 fireEvent.click(beltButton);
                 expectedBeltCalls++;
               } else {
-                const orbitButton = screen.getByRole("switch", {
-                  name: /toggle orbit path/i,
-                });
+                const orbitButton = screen.getByLabelText("Toggle orbit path");
                 fireEvent.click(orbitButton);
                 expectedOrbitCalls++;
               }
