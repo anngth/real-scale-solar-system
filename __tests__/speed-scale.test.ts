@@ -16,9 +16,11 @@ describe("speed slider scale", () => {
     expect(sliderToSpeed(SPEED_SLIDER_STEPS)).toBe(MAX_SPEED);
   });
 
-  it("gives 1–100,000× most of the track", () => {
+  it("gives 1–100,000× 60% of the track", () => {
     expect(sliderToSpeed(SPEED_SLIDER_STEPS * FINE_TRACK_SHARE)).toBe(FINE_SPEED_MAX);
     expect(speedToSlider(FINE_SPEED_MAX) / SPEED_SLIDER_STEPS).toBeCloseTo(FINE_TRACK_SHARE);
+    // 100,000× sits 60% of the way along the track.
+    expect(sliderToSpeed(SPEED_SLIDER_STEPS * 0.6)).toBe(100_000);
   });
 
   it("changes speed by only a few percent per step below 100,000×", () => {

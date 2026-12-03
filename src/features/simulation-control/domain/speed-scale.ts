@@ -3,8 +3,8 @@
  *
  * Speeds span 1× to 10,000,000×, but motion is only easy to tell apart up to about
  * 100,000×; above that every speed looks like a blur. A linear slider gave that useful
- * range 1% of the track. This scale is logarithmic and gives 1–100,000× most of the
- * track, so each step there is about a 1% change in speed.
+ * range 1% of the track. This scale is logarithmic and gives 1–100,000× 60% of the
+ * track (about 2% speed change per step) and 100,000–10,000,000× the other 40%.
  */
 
 export const MIN_SPEED = 1;
@@ -12,7 +12,7 @@ export const MAX_SPEED = 10_000_000;
 /** Upper end of the range where speed differences are visible. */
 export const FINE_SPEED_MAX = 100_000;
 /** Share of the slider track given to MIN_SPEED–FINE_SPEED_MAX. */
-export const FINE_TRACK_SHARE = 0.85;
+export const FINE_TRACK_SHARE = 0.6;
 /** Slider positions run 0..SPEED_SLIDER_STEPS. */
 export const SPEED_SLIDER_STEPS = 1000;
 
