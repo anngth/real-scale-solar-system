@@ -1,0 +1,60 @@
+"use client";
+
+import { useEffect, useState, type RefObject } from "react";
+import { MAX_SIMULATION_DATE } from "@/utils/astronomy-calculations";
+
+/** How often the readout samples the simulation clock, which advances every frame. */
+const REFRESH_MS = 250;
+
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
+
+export function isAtSimulationEnd(timestamp: number): boolean {
+  return timestamp >= MAX_SIMULATION_DATE.getTime();
+}
+
+type SimulationDateReadoutProps = {
+  simulationTime: RefObject<number>;
+  onResetToToday: () => void;
+};
+
+/**
+ * Shows the simulated date in Speed Mode. The clock stops at the end of the accurate
+ * date range (MAX_SIMULATION_DATE); without this, a fast run that reaches it just looks
+ * like the planets froze, so it says so and offers a way back.
+ */
+export function SimulationDateReadout({ simulationTime, onResetToToday }: SimulationDateReadoutProps) {
+  const [timestamp, setTimestamp] = useState(simulationTime.current);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setTimestamp(simulationTime.current), REFRESH_MS);
+    return () => window.clearInterval(id);
+  }, [simulationTime]);
+
+  const atEnd = isAtSimulationEnd(timestamp);
+
+  return (
+    <div className="flex items-center justify-between gap-2 text-[10px]">
+      <span className={atEnd ? "text-yellow-400" : "text-gray-400"}>
+        {atEnd
+          ? `Stopped at ${dateFormat.format(MAX_SIMULATION_DATE)}: end of the accurate date range`
+          : `Date: ${dateFormat.format(timestamp)}`}
+      </span>
+      {atEnd && (
+        <button
+          type="button"
+          onClick={() => {
+            onResetToToday();
+            setTimestamp(simulationTime.current);
+          }}
+          className="shrink-0 rounded bg-blue-600 px-2 py-0.5 text-white hover:bg-blue-500"
+        >
+          Back to today
+        </button>
+      )}
+    </div>
+  );
+}

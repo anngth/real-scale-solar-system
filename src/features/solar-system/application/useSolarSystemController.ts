@@ -68,6 +68,11 @@ export function useSolarSystemController() {
     setSelectedDate(date);
   }, [setSelectedDate]);
 
+  // The clock stops at the end of the accurate date range; this restarts it from now.
+  const handleResetToToday = useCallback(() => {
+    handleDateChange(new Date());
+  }, [handleDateChange]);
+
   const handleModeToggle = useCallback(() => {
     if (mode === "speed") {
       setSelectedDate(new Date(simulationTime.current));
@@ -97,6 +102,7 @@ export function useSolarSystemController() {
       setSimulationSpeed,
       setModalAutoRotate,
       handleDateChange,
+      handleResetToToday,
       setFocusedPlanet,
       handlePlanetClick,
       handleSunClick,
@@ -121,6 +127,7 @@ export function useSolarSystemController() {
       setSimulationSpeed,
       setModalAutoRotate,
       handleDateChange,
+      handleResetToToday,
       handlePlanetClick,
       handleSunClick,
       handleCloseInfo,

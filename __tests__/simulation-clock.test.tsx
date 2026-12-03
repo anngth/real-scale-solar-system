@@ -56,3 +56,21 @@ describe("Shared simulation clock", () => {
     expect(result.current.simulationTime.current).toBe(MAX_SIMULATION_DATE.getTime());
   });
 });
+
+describe("Reset to today", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("restarts a clock stopped at the end of the range", () => {
+    const { result } = renderSimulation();
+    act(() => result.current.handleDateChange(MAX_SIMULATION_DATE));
+    advanceFrame(1);
+    expect(result.current.simulationTime.current).toBe(MAX_SIMULATION_DATE.getTime());
+
+    const before = Date.now();
+    act(() => result.current.handleResetToToday());
+    const reset = result.current.simulationTime.current;
+    expect(reset).toBeGreaterThanOrEqual(before);
+    advanceFrame(1);
+    expect(result.current.simulationTime.current).toBeGreaterThan(reset);
+  });
+});
