@@ -5,7 +5,6 @@ export * from "@/features/planet-rendering/domain/orbital-inclination";
 export * from "@/features/planet-rendering/domain/rotation-calculations";
 export * from "@/features/planet-rendering/ui/planet/index";
 export * from "@/features/planet-rendering/ui/planet/orbit-path";
-export * from "@/features/planet-rendering/ui/planet/planet-atmospheric-glow";
 export * from "@/features/planet-rendering/ui/planet/planet-label";
 export * from "@/features/planet-rendering/ui/planet/planet-rings";
 export * from "@/features/planet-rendering/ui/planet/sun";
