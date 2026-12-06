@@ -172,6 +172,14 @@ describe("Fetch with Fallback", () => {
 
   // Unit Tests
   describe("Unit Tests", () => {
+    it("uses local data for bodies the API does not cover, without a request or an error", async () => {
+      const result = await fetchWithFallback("Sun", { ...mockLocalData, name: "Sun" });
+
+      expect(mockPlanetDataService.fetchPlanetData).not.toHaveBeenCalled();
+      expect(result.name).toBe("Sun");
+      expect(result.apiError).toBe(false);
+    });
+
     it("should return merged data on successful fetch", async () => {
       mockPlanetDataService.fetchPlanetData.mockResolvedValue({
         id: "earth",

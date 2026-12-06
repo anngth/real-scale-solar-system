@@ -4,7 +4,7 @@
  */
 
 import { PlanetData } from "@/data/planet-types";
-import { MergedPlanetData } from "@/features/planet-catalog/domain/planet-api-types";
+import { hasPlanetApiData, MergedPlanetData } from "@/features/planet-catalog/domain/planet-api-types";
 import { planetDataService } from "@/features/planet-catalog/infrastructure/planet-data-service";
 import { mergePlanetData } from "@/utils/data-merger";
 
@@ -18,6 +18,11 @@ export async function fetchWithFallback(
   planetName: string,
   localData: PlanetData
 ): Promise<MergedPlanetData> {
+  // No API data exists for this body (e.g. the Sun): local data is complete, not a failure.
+  if (!hasPlanetApiData(planetName)) {
+    return { ...mergePlanetData(null, localData), apiError: false };
+  }
+
   try {
     const apiData = await planetDataService.fetchPlanetData(planetName);
     return mergePlanetData(apiData, localData);

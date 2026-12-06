@@ -9,7 +9,7 @@
  * limit is a second layer.
  */
 
-import { isValidAPIResponse, type APIResponse } from "@/features/planet-catalog/domain/planet-api-types";
+import { hasPlanetApiData, isValidAPIResponse, type APIResponse } from "@/features/planet-catalog/domain/planet-api-types";
 import { fetchPlanetFromUpstream } from "@/features/planet-catalog/server/upstream-client";
 import { checkRateLimit, PLANETS_API_RATE_LIMIT_BUCKET } from "@/features/planet-catalog/server/rate-limit";
 import { createTtlCache } from "@/features/planet-catalog/server/ttl-cache";
@@ -20,16 +20,6 @@ const API_BASE_URL = "https://api.le-systeme-solaire.net/rest/bodies";
 const API_TIMEOUT_MS = 10_000;
 const UPSTREAM_CACHE_TTL_MS = 60 * 60 * 1000;
 const UPSTREAM_FAILURE_TTL_MS = 60 * 1000;
-const SUPPORTED_PLANETS = new Set([
-  "mercury",
-  "venus",
-  "earth",
-  "mars",
-  "jupiter",
-  "saturn",
-  "uranus",
-  "neptune",
-]);
 
 /** Failure with a client-safe message; details go to the server log only. */
 class UpstreamError extends Error {
@@ -114,7 +104,7 @@ export async function GET(
   const { name } = await params;
   const planetName = name.trim().toLowerCase();
 
-  if (!SUPPORTED_PLANETS.has(planetName)) {
+  if (!hasPlanetApiData(planetName)) {
     return jsonResponse({ error: "Unsupported planet name" }, { status: 400 });
   }
 

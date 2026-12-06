@@ -8,6 +8,23 @@ import { PlanetData } from "@/data/planet-types";
 /**
  * Moon data from API response
  */
+/** Bodies the /api/planets route proxies; anything else (e.g. the Sun) uses local data only. */
+export const API_PLANETS: ReadonlySet<string> = new Set([
+  "mercury",
+  "venus",
+  "earth",
+  "mars",
+  "jupiter",
+  "saturn",
+  "uranus",
+  "neptune",
+]);
+
+/** Whether the planets API has data for this body (case-insensitive). */
+export function hasPlanetApiData(name: string): boolean {
+  return API_PLANETS.has(name.trim().toLowerCase());
+}
+
 export interface APIMoon {
   moon: string;
   rel: string;

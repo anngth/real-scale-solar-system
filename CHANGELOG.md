@@ -43,6 +43,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 
 ### Fixed
 
+- **Sun info panel**: No longer requests `/api/planets/sun`, which the API does not cover and answered with a 400 and three console errors; the client and the route share one list of API planets
 - **Date picker storage**: Reading or saving the animation speed no longer throws when browser storage is blocked or full
 - **Page metadata**: Removed the `generator: "Next.js"` meta tag; the app runs on vinext, not Next.js
 - **Label crash**: Opening an info panel or turning labels off no longer throws "removeChild: The node to be removed is not a child of this node". The Sun's label mounted before the scene's pointer events connected, so drei `<Html>` changed its target and put two React roots on one element; labels now mount once the events are connected
