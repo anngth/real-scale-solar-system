@@ -15,7 +15,6 @@ import { Body } from "astronomy-engine";
 import { PlanetData } from "@/data/planet-types";
 import { usePlanetMaterial } from "@/features/planet-rendering/application/usePlanetMaterial";
 import { PlanetRings } from "@/features/planet-rendering/ui/planet/planet-rings";
-import { AtmosphericGlow } from "@/features/planet-modal/ui/atmospheric-glow";
 import { calculateAdjustedPlanetSize } from "@/features/planet-rendering/domain/rotation-calculations";
 import { getSceneOrientation } from "@/features/planet-rendering/domain/heliocentric-scene";
 import { planetRingBands } from "@/features/planet-rendering/domain/planet-rings";
@@ -81,9 +80,6 @@ function PlanetMesh({
 
   return (
     <group>
-      {/* Atmospheric glow */}
-      <AtmosphericGlow planetSize={planetSize} planetName={planet.name} />
-
       <group ref={surfaceRef}>
         <Sphere ref={planetRef} args={[planetSize, sphereSegments, sphereSegments]}>
           <primitive object={planetMaterial} attach="material" />

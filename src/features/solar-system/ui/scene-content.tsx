@@ -16,7 +16,8 @@ import { MIN_SURFACE_DISTANCE_RADII } from "@/features/solar-system/domain/camer
 type SceneContentProps = {
   isMobile: boolean;
   onCameraInteraction: (active: boolean) => void;
-  simulationSpeed: number;
+  /** Simulated seconds per real second; negative runs backwards, 0 is paused. */
+  timeRate: number;
   simulationMode: SimulationMode;
   simulationTime: RefObject<number>;
   onSunClick: () => void;
@@ -31,7 +32,7 @@ type SceneContentProps = {
 export function SceneContent({
   isMobile,
   onCameraInteraction,
-  simulationSpeed,
+  timeRate,
   simulationMode,
   simulationTime,
   onSunClick,
@@ -47,7 +48,7 @@ export function SceneContent({
   const controlsRef = useRef<ElementRef<typeof OrbitControls>>(null);
   const focusRadius = focusedPlanet ? bodyRadius(focusedPlanet) : bodyRadius(sunData);
 
-  useSimulationClock(simulationTime, isDateMode, simulationSpeed);
+  useSimulationClock(simulationTime, isDateMode, timeRate);
   useCameraNavigation(controlsRef, focusedPlanet, simulationTime);
 
   return (

@@ -7,12 +7,14 @@ Interactive 3D solar system simulation with true-to-scale visualization, two sim
 - Solar-system overview and close-up views share one scale for distances and body radii
 - Speed Mode and Date Mode (toggleable)
 - Logarithmic speed slider from 1× to 10,000,000×, with a simulated-date readout that explains the stop at the end of the accurate range (2300)
+- Pause (Space) and run time backwards; the clock stops at either end of the accurate range (1700–2300)
+- Copy link: a URL that reopens the current date, focused body, speed and direction
 - Fly-to navigation and follow mode for the Sun and each planet, with zoom that scales to the focused body
 - Date transition animation with easing + cancel support
 - Historical events panel with search/filter/date jump
 - Heliocentric positions from Astronomy Engine and elliptical orbit paths fitted at the simulation date
 - Asteroid belt regions (main + Kuiper) toggle
-- Planet textures and rings at true size; only the Sun has a glow
+- Planet textures and rings at true size, in the scene and the info panel; only the Sun has a glow
 - API fallback model:
   - First try internal API route (`/api/planets/[name]`)
   - If API fails, use local static data

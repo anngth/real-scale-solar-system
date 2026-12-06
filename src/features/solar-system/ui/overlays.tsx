@@ -6,6 +6,7 @@ import { GitHubButton } from "@/components/button/github-button";
 import { MemoryMonitor } from "@/components/debug/memory-monitor";
 import { PlanetPicker } from "@/features/solar-system/ui/planet-picker";
 import { SimulationDateReadout } from "@/features/simulation-control/ui/simulation-date-readout";
+import { ClockButtons, ShareLinkButton } from "@/features/simulation-control/ui/time-controls";
 import type { SimulationMode } from "@/features/simulation-control/state/simulation-mode-context";
 
 const DatePicker = lazy(() =>
@@ -34,6 +35,11 @@ type SolarSystemOverlaysProps = {
   onDateChange: (date: Date) => void;
   simulationTime: RefObject<number>;
   onResetToToday: () => void;
+  isPaused: boolean;
+  isReversed: boolean;
+  onTogglePause: () => void;
+  onToggleReverse: () => void;
+  getShareUrl: () => string;
   simulationSpeed: number;
   onSpeedChange: (speed: number) => void;
   controlModalVisible: boolean;
@@ -62,6 +68,11 @@ export function SolarSystemOverlays({
   onDateChange,
   simulationTime,
   onResetToToday,
+  isPaused,
+  isReversed,
+  onTogglePause,
+  onToggleReverse,
+  getShareUrl,
   simulationSpeed,
   onSpeedChange,
   controlModalVisible,
@@ -124,9 +135,27 @@ export function SolarSystemOverlays({
         onToggleModalAutoRotate={onToggleModalAutoRotate}
         isPlanetModalOpen={selectedPlanet !== null}
       >
-        {!isDateMode && (
-          <SimulationDateReadout simulationTime={simulationTime} onResetToToday={onResetToToday} />
-        )}
+        <div className="flex items-center gap-2">
+          {isDateMode ? (
+            <div className="flex-1" />
+          ) : (
+            <>
+              <ClockButtons
+                isPaused={isPaused}
+                isReversed={isReversed}
+                onTogglePause={onTogglePause}
+                onToggleReverse={onToggleReverse}
+              />
+              <SimulationDateReadout
+                simulationTime={simulationTime}
+                isPaused={isPaused}
+                isReversed={isReversed}
+                onResetToToday={onResetToToday}
+              />
+            </>
+          )}
+          <ShareLinkButton getShareUrl={getShareUrl} />
+        </div>
       </ControlModal>
 
       {!selectedPlanet && (
@@ -134,6 +163,7 @@ export function SolarSystemOverlays({
           <div className="flex flex-col space-y-1">
             <p>• Click objects for info</p>
             <p>• Pick a name above to fly there · Esc to return</p>
+            <p>• Space to pause or resume</p>
           </div>
         </div>
       )}

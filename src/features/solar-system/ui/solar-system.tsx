@@ -27,7 +27,7 @@ function SolarSystemContent() {
         <SceneContent
           isMobile={isMobile}
           onCameraInteraction={setMovingCamera}
-          simulationSpeed={controller.simulationSpeed}
+          timeRate={controller.timeRate}
           simulationMode={controller.mode}
           simulationTime={controller.simulationTime}
           onSunClick={controller.handleSunClick}
@@ -54,6 +54,11 @@ function SolarSystemContent() {
         onDateChange={controller.handleDateChange}
         simulationTime={controller.simulationTime}
         onResetToToday={controller.handleResetToToday}
+        isPaused={controller.isPaused}
+        isReversed={controller.isReversed}
+        onTogglePause={controller.handleTogglePause}
+        onToggleReverse={controller.handleToggleReverse}
+        getShareUrl={controller.getShareUrl}
         simulationSpeed={controller.simulationSpeed}
         onSpeedChange={controller.setSimulationSpeed}
         controlModalVisible={controller.controlModalVisible}

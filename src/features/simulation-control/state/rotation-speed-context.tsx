@@ -13,6 +13,12 @@ import { clampSpeed } from "@/features/simulation-control/domain/speed-scale";
 interface SimulationSpeedContextType {
   simulationSpeed: number;
   setSimulationSpeed: (speed: number) => void;
+  /** Speed Mode clock is stopped. */
+  isPaused: boolean;
+  setIsPaused: Dispatch<SetStateAction<boolean>>;
+  /** Speed Mode clock runs backwards. */
+  isReversed: boolean;
+  setIsReversed: Dispatch<SetStateAction<boolean>>;
   rotationSpeedMinutes: number;
   setRotationSpeedMinutes: Dispatch<SetStateAction<number>>;
   /** Whether auto-rotation is enabled for planet modal 3D model */
@@ -28,6 +34,8 @@ const SimulationSpeedContext = createContext<
 export function SimulationSpeedProvider({ children }: { children: ReactNode }) {
   const [simulationSpeed, setSimulationSpeedState] =
     useState<number>(50_000);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isReversed, setIsReversed] = useState(false);
   const [rotationSpeedMinutes, setRotationSpeedMinutes] = useState<number>(15);
   const [modalAutoRotate, setModalAutoRotateState] = useState<boolean>(true);
 
@@ -44,6 +52,10 @@ export function SimulationSpeedProvider({ children }: { children: ReactNode }) {
     () => ({
       simulationSpeed,
       setSimulationSpeed,
+      isPaused,
+      setIsPaused,
+      isReversed,
+      setIsReversed,
       rotationSpeedMinutes,
       setRotationSpeedMinutes,
       modalAutoRotate,
@@ -52,6 +64,8 @@ export function SimulationSpeedProvider({ children }: { children: ReactNode }) {
     [
       simulationSpeed,
       setSimulationSpeed,
+      isPaused,
+      isReversed,
       rotationSpeedMinutes,
       setRotationSpeedMinutes,
       modalAutoRotate,

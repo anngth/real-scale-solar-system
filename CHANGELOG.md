@@ -11,6 +11,8 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 
 ### Added
 
+- **Pause and reverse**: Pause or resume Speed Mode with a button or Space, and run time backwards; the clock stops at Jan 1, 1700 as well as Dec 31, 2300, and says so
+- **Share links**: "Copy link" in the control panel gives a URL that reopens the same date, mode, focused body, speed and direction
 - **Fly-to navigation and follow mode**: Pick the Sun or a planet to fly to it; the camera then follows it along its orbit, and zoom scales to the focused body
 - **Logarithmic speed slider**: Speeds from 1× to 10,000,000×, with 60% of the track for 1–100,000×, where differences are visible
 - **Simulated date readout**: Speed Mode shows the simulated date, and says when the clock has stopped at the end of the accurate range (Dec 31, 2300), with a "Back to today" button
@@ -21,7 +23,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 
 ### Removed
 
-- **Atmospheric glow around planets**: Planets render at true size with no halo; only the Sun keeps a glow
+- **Atmospheric glow around planets**: Planets render at true size with no halo, in the scene and the info panel; only the Sun keeps a glow
 - **Rotation Web Worker**: The `rotation-worker` module was not used anywhere
 - **Debug logging**: Cache hits, cache clears and the data-validation success message no longer log to the console
 

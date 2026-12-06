@@ -1,4 +1,3 @@
-export * from "@/features/planet-modal/ui/atmospheric-glow";
 export * from "@/features/planet-modal/ui/control";
 export * from "@/features/planet-modal/ui/exploration-history";
 export * from "@/features/planet-modal/ui/info-section";

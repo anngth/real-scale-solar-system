@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
-import { MAX_SIMULATION_DATE } from "@/utils/astronomy-calculations";
+import { MAX_SIMULATION_DATE, MIN_SIMULATION_DATE } from "@/utils/astronomy-calculations";
+import { getSimulationLimit } from "@/features/simulation-control/domain/simulation-time";
 
 /** How often the readout samples the simulation clock, which advances every frame. */
 const REFRESH_MS = 250;
@@ -12,21 +13,29 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
 });
 
-export function isAtSimulationEnd(timestamp: number): boolean {
-  return timestamp >= MAX_SIMULATION_DATE.getTime();
-}
+const LIMIT_MESSAGES = {
+  end: `Stopped at ${dateFormat.format(MAX_SIMULATION_DATE)}: end of the accurate date range`,
+  start: `Stopped at ${dateFormat.format(MIN_SIMULATION_DATE)}: start of the accurate date range`,
+};
 
 type SimulationDateReadoutProps = {
   simulationTime: RefObject<number>;
+  isPaused: boolean;
+  isReversed: boolean;
   onResetToToday: () => void;
 };
 
 /**
- * Shows the simulated date in Speed Mode. The clock stops at the end of the accurate
- * date range (MAX_SIMULATION_DATE); without this, a fast run that reaches it just looks
- * like the planets froze, so it says so and offers a way back.
+ * Shows the simulated date in Speed Mode. The clock stops at either end of the accurate
+ * date range; without this, a fast run that reaches one just looks like the planets
+ * froze, so it says so and offers a way back.
  */
-export function SimulationDateReadout({ simulationTime, onResetToToday }: SimulationDateReadoutProps) {
+export function SimulationDateReadout({
+  simulationTime,
+  isPaused,
+  isReversed,
+  onResetToToday,
+}: SimulationDateReadoutProps) {
   const [timestamp, setTimestamp] = useState(simulationTime.current);
 
   useEffect(() => {
@@ -34,16 +43,15 @@ export function SimulationDateReadout({ simulationTime, onResetToToday }: Simula
     return () => window.clearInterval(id);
   }, [simulationTime]);
 
-  const atEnd = isAtSimulationEnd(timestamp);
+  const limit = getSimulationLimit(timestamp, isReversed);
+  const status = isPaused ? " · Paused" : isReversed ? " · Reverse" : "";
 
   return (
-    <div className="flex items-center justify-between gap-2 text-[10px]">
-      <span className={atEnd ? "text-yellow-400" : "text-gray-400"}>
-        {atEnd
-          ? `Stopped at ${dateFormat.format(MAX_SIMULATION_DATE)}: end of the accurate date range`
-          : `Date: ${dateFormat.format(timestamp)}`}
+    <div className="flex min-w-0 flex-1 items-center justify-between gap-2 text-[10px]">
+      <span className={limit ? "text-yellow-400" : "text-gray-400"}>
+        {limit ? LIMIT_MESSAGES[limit] : `Date: ${dateFormat.format(timestamp)}${status}`}
       </span>
-      {atEnd && (
+      {limit && (
         <button
           type="button"
           onClick={() => {
