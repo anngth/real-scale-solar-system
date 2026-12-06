@@ -87,12 +87,10 @@ export async function fetchWithCache(
 
   // Return cached data if still fresh
   if (cached && now - cached.timestamp < CACHE_DURATION) {
-    console.log(`Using cached data for ${planetName}`);
     return cached.data;
   }
 
   // Fetch fresh data
-  console.log(`Fetching fresh data for ${planetName}`);
   const data = await fetchWithFallback(planetName, localData);
 
   // Cache the result (only if API data was successfully fetched)
@@ -112,7 +110,6 @@ export function clearAPICache(): void {
 
   try {
     localStorage.removeItem(CACHE_KEY);
-    console.log("API cache cleared");
   } catch (error) {
     console.error("Failed to clear cache:", error);
   }
@@ -129,7 +126,6 @@ export function clearPlanetCache(planetName: string): void {
     const cacheKey = planetName.toLowerCase();
     delete cache[cacheKey];
     saveCache(cache);
-    console.log(`Cache cleared for ${planetName}`);
   } catch (error) {
     console.error(`Failed to clear cache for ${planetName}:`, error);
   }

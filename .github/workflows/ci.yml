@@ -31,8 +31,14 @@ jobs:
       - name: Run linting
         run: pnpm lint
 
+      - name: Type check
+        run: pnpm exec tsc -p . --noEmit && pnpm exec tsc -p __tests__ --noEmit
+
       - name: Run tests
         run: pnpm test
+
+      - name: Build
+        run: pnpm build
 
       #- name: Run security audit
       #  run: pnpm audit --audit-level moderate

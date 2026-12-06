@@ -119,5 +119,4 @@ export function validateAllPlanets(planets: PlanetData[]): void {
     );
   }
 
-  console.log("✅ All planet data validated successfully");
 }
