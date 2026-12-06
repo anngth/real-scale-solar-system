@@ -7,6 +7,7 @@ import { MemoryMonitor } from "@/components/debug/memory-monitor";
 import { PlanetPicker } from "@/features/solar-system/ui/planet-picker";
 import { SimulationDateReadout } from "@/features/simulation-control/ui/simulation-date-readout";
 import { ClockButtons, ShareLinkButton } from "@/features/simulation-control/ui/time-controls";
+import { DistanceReadout } from "@/features/distance/ui/distance-readout";
 import type { SimulationMode } from "@/features/simulation-control/state/simulation-mode-context";
 
 const DatePicker = lazy(() =>
@@ -156,6 +157,7 @@ export function SolarSystemOverlays({
           )}
           <ShareLinkButton getShareUrl={getShareUrl} />
         </div>
+        <DistanceReadout simulationTime={simulationTime} />
       </ControlModal>
 
       {!selectedPlanet && (

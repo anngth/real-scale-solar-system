@@ -11,6 +11,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 
 ### Added
 
+- **Distance**: The control panel measures the centre-to-centre distance between any two of the Sun, the planets, the Moon and the Galilean moons at the simulated time, in km, AU and light time
 - **Moons**: The Moon and Io, Europa, Ganymede and Callisto, at true size and at positions from Astronomy Engine. Following Earth or Jupiter shows their names and orbit lines; a moon is hidden while the speed makes it jump around its planet
 - **Pause and reverse**: Pause or resume Speed Mode with a button or Space, and run time backwards; the clock stops at Jan 1, 1700 as well as Dec 31, 2300, and says so
 - **Share links**: "Copy link" in the control panel gives a URL that reopens the same date, mode, focused body, speed and direction
@@ -20,6 +21,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 
 ### Changed
 
+- **Dependencies**: React 19.3.1, vinext 1.4.7, vite 8.4.1 and other updates within their current major versions
 - **Control panel switches**: One shared switch component; switches report their state with `aria-checked`
 - **CI**: Also runs type checks for the app and tests, and a production build
 

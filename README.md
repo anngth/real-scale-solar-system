@@ -8,6 +8,7 @@ Interactive 3D solar system simulation with true-to-scale visualization, two sim
 - Speed Mode and Date Mode (toggleable)
 - Logarithmic speed slider from 1× to 10,000,000×, with a simulated-date readout that explains the stop at the end of the accurate range (2300)
 - Pause (Space) and run time backwards; the clock stops at either end of the accurate range (1700–2300)
+- Distance between any two bodies (Sun, planets, the Moon, Galilean moons) at the simulated time, in km, AU and light time
 - Copy link: a URL that reopens the current date, focused body, speed and direction
 - Fly-to navigation and follow mode for the Sun and each planet, with zoom that scales to the focused body
 - Date transition animation with easing + cancel support
@@ -49,6 +50,7 @@ Interactive 3D solar system simulation with true-to-scale visualization, two sim
   - `planet-modal`
   - `belt-regions`
   - `moons`
+  - `distance`
 - `src/lib/` library modules (planet texture config/loaders)
 - `src/shared/ui/` shared UI helpers (for example `cn`)
 - `src/utils/` shared domain/math/formatting/validation helpers
