@@ -15,7 +15,7 @@ vi.mock("@/features/planet-catalog/application/usePlanetAPIData", () => ({
   usePlanetAPIData: vi.fn(),
 }));
 
-vi.mock("@/features/simulation-control/state/rotation-speed-context", () => ({
+vi.mock("@/features/simulation-control/state/simulation-speed-context", () => ({
   useSimulationSpeed: () => ({
     simulationSpeed: 1000000,
     modalAutoRotate: true,

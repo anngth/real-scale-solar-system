@@ -114,19 +114,3 @@ export function clearAPICache(): void {
     console.error("Failed to clear cache:", error);
   }
 }
-
-/**
- * Clear cache for a specific planet
- */
-export function clearPlanetCache(planetName: string): void {
-  if (typeof window === "undefined") return;
-
-  try {
-    const cache = getCache();
-    const cacheKey = planetName.toLowerCase();
-    delete cache[cacheKey];
-    saveCache(cache);
-  } catch (error) {
-    console.error(`Failed to clear cache for ${planetName}:`, error);
-  }
-}

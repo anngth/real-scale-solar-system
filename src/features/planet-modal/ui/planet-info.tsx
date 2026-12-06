@@ -7,7 +7,7 @@ import { Planet3DModel } from "@/features/planet-modal/ui/planet-3d-model";
 import { InfoSection } from "@/features/planet-modal/ui/info-section";
 import { NotableFeatures } from "@/features/planet-modal/ui/notable-features";
 import { ExplorationHistory } from "@/features/planet-modal/ui/exploration-history";
-import { useSimulationSpeed } from "@/features/simulation-control/state/rotation-speed-context";
+import { useSimulationSpeed } from "@/features/simulation-control/state/simulation-speed-context";
 import { usePlanetAPIData } from "@/features/planet-catalog/application/usePlanetAPIData";
 import { formatRotationPeriod } from "@/utils/data-formatters";
 

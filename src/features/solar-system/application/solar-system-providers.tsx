@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
-import { SimulationSpeedProvider } from "@/features/simulation-control/state/rotation-speed-context";
+import { SimulationSpeedProvider } from "@/features/simulation-control/state/simulation-speed-context";
 import { SimulationModeProvider } from "@/features/simulation-control/state/simulation-mode-context";
 
 type SolarSystemProvidersProps = {

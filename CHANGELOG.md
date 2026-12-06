@@ -20,13 +20,19 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 
 ### Changed
 
+- **Control panel switches**: One shared switch component; switches report their state with `aria-checked`
 - **CI**: Also runs type checks for the app and tests, and a production build
 
 ### Removed
 
 - **Atmospheric glow around planets**: Planets render at true size with no halo, in the scene and the info panel; only the Sun keeps a glow
 - **Rotation Web Worker**: The `rotation-worker` module was not used anywhere
+- **Unused position code**: The old ecliptic-longitude position helpers and their cache, orbit torus/inclination helpers, rotation-speed helpers and state, an unused events-panel hook and unused event/cache helpers; the scene has used Astronomy Engine positions directly for some time
 - **Debug logging**: Cache hits, cache clears and the data-validation success message no longer log to the console
+
+### Security
+
+- **minimatch**: Patched to 11.0.10 (GHSA-3924-r96c-gp9w, dev dependency via typescript-eslint)
 
 ### Fixed
 

@@ -133,8 +133,8 @@ describe("Belt Toggle Independence", () => {
       // Label queries are used throughout (getByRole is ~10× slower and made the
       // property tests time out under load), so check the role once here.
       expect(beltButton).toHaveAttribute("role", "switch");
-      // Default state should be true (pressed)
-      expect(beltButton).toHaveAttribute("aria-pressed", "true");
+      // Default state should be on
+      expect(beltButton).toHaveAttribute("aria-checked", "true");
     });
 
     it("belt and orbit toggles are independent - interleaved operations", () => {

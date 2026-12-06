@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { planetData, sunData } from "@/data/planet-data";
 import { PlanetData } from "@/data/planet-types";
-import { useSimulationSpeed } from "@/features/simulation-control/state/rotation-speed-context";
+import { useSimulationSpeed } from "@/features/simulation-control/state/simulation-speed-context";
 import { useSimulationMode } from "@/features/simulation-control/state/simulation-mode-context";
 import { getTimeRate } from "@/features/simulation-control/domain/simulation-time";
 import { buildShareUrl, parseShareParams } from "@/features/simulation-control/domain/share-link";

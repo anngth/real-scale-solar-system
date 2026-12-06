@@ -15,11 +15,21 @@ import { Body } from "astronomy-engine";
 import { PlanetData } from "@/data/planet-types";
 import { usePlanetMaterial } from "@/features/planet-rendering/application/usePlanetMaterial";
 import { PlanetRings } from "@/features/planet-rendering/ui/planet/planet-rings";
-import { calculateAdjustedPlanetSize } from "@/features/planet-rendering/domain/rotation-calculations";
 import { getSceneOrientation } from "@/features/planet-rendering/domain/heliocentric-scene";
 import { planetRingBands } from "@/features/planet-rendering/domain/planet-rings";
 import { PLANET_BODY_MAP } from "@/utils/astronomy-calculations";
 import { useIsMobile } from "@/hooks/useIsMobile";
+
+/**
+ * Size of the model in the info panel. Ringed planets are drawn smaller (rings scale
+ * with them) so the rings fit in the frame.
+ */
+function modelSizeFor(planetName: string, baseSize: number): number {
+  if (planetName === "Saturn") return baseSize * 0.55;
+  if (planetName === "Neptune") return baseSize * 0.7;
+  if (planetName === "Jupiter" || planetName === "Uranus") return baseSize * 0.85;
+  return baseSize;
+}
 
 interface Planet3DModelProps {
   planet: PlanetData;
@@ -74,7 +84,7 @@ function PlanetMesh({
 
   // Optimized planet size calculation using utility function
   const planetSize = useMemo(
-    () => calculateAdjustedPlanetSize(planet.name, size ?? 0),
+    () => modelSizeFor(planet.name, size ?? 0),
     [planet.name, size],
   );
 
@@ -104,7 +114,7 @@ function Planet3DModel({
   const defaultFov = 30;
   const ringRadii = planetRingBands[planet.name]?.map(([, , outerRadius]) => outerRadius) ?? [];
   const radiusKm = planet.diameterInKm / 2;
-  const modelRadius = calculateAdjustedPlanetSize(planet.name, size);
+  const modelRadius = modelSizeFor(planet.name, size);
   const outerRadius = modelRadius * Math.max(radiusKm, ...ringRadii) / radiusKm;
   const cameraDistance = Math.max(300, outerRadius * 1.15 / Math.tan(defaultFov * Math.PI / 360));
   const defaultCameraPosition: [number, number, number] = [0, 0, cameraDistance];

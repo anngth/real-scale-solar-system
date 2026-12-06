@@ -34,6 +34,40 @@ interface SpeedControlProps {
   children?: ReactNode;
 }
 
+type ToggleSwitchProps = {
+  label: string;
+  ariaLabel: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  title?: string;
+};
+
+function ToggleSwitch({ label, ariaLabel, checked, onChange, title }: ToggleSwitchProps) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="text-xs" title={title}>
+        {label}
+      </span>
+      <button
+        type="button"
+        onClick={() => onChange(!checked)}
+        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+          checked ? "bg-blue-600" : "bg-gray-600"
+        }`}
+        aria-label={ariaLabel}
+        aria-checked={checked}
+        role="switch"
+      >
+        <span
+          className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+            checked ? "translate-x-5" : "translate-x-1"
+          }`}
+        />
+      </button>
+    </div>
+  );
+}
+
 // Format number with commas - stable helper function
 const formatNumber = (num: number): string => {
   return num.toLocaleString();
@@ -245,116 +279,37 @@ export function ControlModal({
               onToggleModalAutoRotate) && (
               <div className="flex items-center gap-4 pt-2 border-t border-white/10 flex-wrap">
                 {onTogglePlanetLabels && (
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs">Labels</span>
-                    <button
-                      onClick={() => onTogglePlanetLabels(!showPlanetLabels)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          onTogglePlanetLabels(!showPlanetLabels);
-                        }
-                      }}
-                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                        showPlanetLabels ? "bg-blue-600" : "bg-gray-600"
-                      }`}
-                      aria-label="Toggle planet labels"
-                      aria-pressed={showPlanetLabels}
-                      role="switch"
-                    >
-                      <span
-                        className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
-                          showPlanetLabels ? "translate-x-5" : "translate-x-1"
-                        }`}
-                      />
-                    </button>
-                  </div>
+                  <ToggleSwitch
+                    label="Labels"
+                    ariaLabel="Toggle planet labels"
+                    checked={showPlanetLabels}
+                    onChange={onTogglePlanetLabels}
+                  />
                 )}
-
                 {onToggleOrbitPath && (
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs">Orbits</span>
-                    <button
-                      onClick={() => onToggleOrbitPath(!showOrbitPath)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          onToggleOrbitPath(!showOrbitPath);
-                        }
-                      }}
-                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                        showOrbitPath ? "bg-blue-600" : "bg-gray-600"
-                      }`}
-                      aria-label="Toggle orbit path"
-                      aria-pressed={showOrbitPath}
-                      role="switch"
-                    >
-                      <span
-                        className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
-                          showOrbitPath ? "translate-x-5" : "translate-x-1"
-                        }`}
-                      />
-                    </button>
-                  </div>
+                  <ToggleSwitch
+                    label="Orbits"
+                    ariaLabel="Toggle orbit path"
+                    checked={showOrbitPath}
+                    onChange={onToggleOrbitPath}
+                  />
                 )}
-
                 {onToggleBeltRegions && (
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs">Belts</span>
-                    <button
-                      onClick={() => onToggleBeltRegions(!showBeltRegions)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          onToggleBeltRegions(!showBeltRegions);
-                        }
-                      }}
-                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                        showBeltRegions ? "bg-blue-600" : "bg-gray-600"
-                      }`}
-                      aria-label="Toggle belt regions"
-                      aria-pressed={showBeltRegions}
-                      role="switch"
-                    >
-                      <span
-                        className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
-                          showBeltRegions ? "translate-x-5" : "translate-x-1"
-                        }`}
-                      />
-                    </button>
-                  </div>
+                  <ToggleSwitch
+                    label="Belts"
+                    ariaLabel="Toggle belt regions"
+                    checked={showBeltRegions}
+                    onChange={onToggleBeltRegions}
+                  />
                 )}
-
                 {onToggleModalAutoRotate && isPlanetModalOpen && (
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className="text-xs"
-                      title="Auto-rotate planet in modal"
-                    >
-                      Modal Spin
-                    </span>
-                    <button
-                      onClick={() => onToggleModalAutoRotate(!modalAutoRotate)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          onToggleModalAutoRotate(!modalAutoRotate);
-                        }
-                      }}
-                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                        modalAutoRotate ? "bg-blue-600" : "bg-gray-600"
-                      }`}
-                      aria-label="Toggle auto-rotation in planet modal"
-                      aria-pressed={modalAutoRotate}
-                      role="switch"
-                    >
-                      <span
-                        className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
-                          modalAutoRotate ? "translate-x-5" : "translate-x-1"
-                        }`}
-                      />
-                    </button>
-                  </div>
+                  <ToggleSwitch
+                    label="Modal Spin"
+                    title="Auto-rotate planet in modal"
+                    ariaLabel="Toggle auto-rotation in planet modal"
+                    checked={modalAutoRotate}
+                    onChange={onToggleModalAutoRotate}
+                  />
                 )}
               </div>
             )}

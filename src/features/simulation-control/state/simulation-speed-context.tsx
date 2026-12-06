@@ -19,8 +19,6 @@ interface SimulationSpeedContextType {
   /** Speed Mode clock runs backwards. */
   isReversed: boolean;
   setIsReversed: Dispatch<SetStateAction<boolean>>;
-  rotationSpeedMinutes: number;
-  setRotationSpeedMinutes: Dispatch<SetStateAction<number>>;
   /** Whether auto-rotation is enabled for planet modal 3D model */
   modalAutoRotate: boolean;
   setModalAutoRotate: (enabled: boolean) => void;
@@ -36,7 +34,6 @@ export function SimulationSpeedProvider({ children }: { children: ReactNode }) {
     useState<number>(50_000);
   const [isPaused, setIsPaused] = useState(false);
   const [isReversed, setIsReversed] = useState(false);
-  const [rotationSpeedMinutes, setRotationSpeedMinutes] = useState<number>(15);
   const [modalAutoRotate, setModalAutoRotateState] = useState<boolean>(true);
 
   const setSimulationSpeed = useCallback((speed: number) => {
@@ -56,8 +53,6 @@ export function SimulationSpeedProvider({ children }: { children: ReactNode }) {
       setIsPaused,
       isReversed,
       setIsReversed,
-      rotationSpeedMinutes,
-      setRotationSpeedMinutes,
       modalAutoRotate,
       setModalAutoRotate,
     }),
@@ -66,8 +61,6 @@ export function SimulationSpeedProvider({ children }: { children: ReactNode }) {
       setSimulationSpeed,
       isPaused,
       isReversed,
-      rotationSpeedMinutes,
-      setRotationSpeedMinutes,
       modalAutoRotate,
       setModalAutoRotate,
     ],
@@ -88,17 +81,4 @@ export function useSimulationSpeed() {
     );
   }
   return context;
-}
-
-export function useRotationSpeed() {
-  const context = useContext(SimulationSpeedContext);
-  if (context === undefined) {
-    throw new Error(
-      "useRotationSpeed must be used within a SimulationSpeedProvider",
-    );
-  }
-  return {
-    rotationSpeedMinutes: context.rotationSpeedMinutes,
-    setRotationSpeedMinutes: context.setRotationSpeedMinutes,
-  };
 }

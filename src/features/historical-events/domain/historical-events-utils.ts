@@ -26,28 +26,6 @@ export function isSameDay(date1: Date, date2: Date): boolean {
 }
 
 /**
- * Highlight matching text in a string with a background color span
- */
-export function highlightText(text: string, searchTerm: string): string {
-  if (!searchTerm.trim()) {
-    return text;
-  }
-
-  const regex = new RegExp(`(${escapeRegExp(searchTerm)})`, "gi");
-  return text.replace(
-    regex,
-    '<mark class="bg-yellow-200 dark:bg-yellow-800">$1</mark>',
-  );
-}
-
-/**
- * Escape special regex characters
- */
-function escapeRegExp(string: string): string {
-  return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/**
  * Filter and sort historical events based on criteria
  */
 export function filterAndSortEvents(
@@ -103,15 +81,4 @@ export function filterAndSortEvents(
  */
 export function isFutureEvent(event: HistoricalEvent): boolean {
   return event.date > new Date();
-}
-
-/**
- * Validate that an event has a valid date
- */
-export function validateEventDate(event: HistoricalEvent): boolean {
-  if (!(event.date instanceof Date) || isNaN(event.date.getTime())) {
-    console.error(`Invalid date for event: ${event.id}`);
-    return false;
-  }
-  return true;
 }
