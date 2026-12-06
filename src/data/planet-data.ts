@@ -340,7 +340,7 @@ const planetReferences: PlanetReference[] = [
     dayLength: "About 17.25 hours",
     funFact: "Uranus rotates on its side, making its axial tilt 98 degrees",
     temperature: "-224°C",
-    gravity: "8.69 m/s²",
+    gravity: "8.87 m/s²",
     atmosphere: "82.5% H2, 15.2% He, 2.3% CH4",
     moons: "29",
     yearDiscovered: "1781",

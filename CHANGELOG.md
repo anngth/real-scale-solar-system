@@ -43,6 +43,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 
 ### Fixed
 
+- **Uranus gravity**: The local fallback now says 8.87 m/s², matching NASA and the planets API; it said 8.69 m/s², shown only when the API was unavailable
 - **Sun info panel**: No longer requests `/api/planets/sun`, which the API does not cover and answered with a 400 and three console errors; the client and the route share one list of API planets
 - **Date picker storage**: Reading or saving the animation speed no longer throws when browser storage is blocked or full
 - **Page metadata**: Removed the `generator: "Next.js"` meta tag; the app runs on vinext, not Next.js
