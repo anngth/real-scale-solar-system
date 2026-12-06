@@ -1,6 +1,6 @@
 "use client";
 
-import { Html } from "@react-three/drei";
+import { SceneHtml } from "./scene-html";
 import { PlanetData } from "@/data/planet-types";
 import { useGetLabelDistance } from "@/hooks/useGetLabelDistance";
 import { SUN_GLOW_MIN_PX } from "./sun-glow";
@@ -26,7 +26,7 @@ export function PlanetLabel({
   return (
     <group ref={anchorRef}>
       {/* Anchored at the body's center; the hook lifts the label above the disk in pixels. */}
-      <Html zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+      <SceneHtml zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
         <div ref={labelRef} style={{ transform: "translate(-50%, calc(-100% - 8px))" }}>
           <button
             type="button"
@@ -37,7 +37,7 @@ export function PlanetLabel({
             {planet.name}
           </button>
         </div>
-      </Html>
+      </SceneHtml>
     </group>
   );
 }
