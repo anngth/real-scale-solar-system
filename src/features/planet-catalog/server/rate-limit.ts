@@ -18,6 +18,13 @@ export const PLANETS_API_RATE_LIMIT_BUCKET = "api/planets";
  * Use a route-level bucket (e.g. "api/planets") rather than per-resource keys
  * when the goal is protecting shared upstream quota.
  *
+ * Client IP: on Cloudflare Workers (where `caches.default` exists) only
+ * `cf-connecting-ip` is used, because Cloudflare sets it and clients cannot.
+ * Elsewhere the first `x-forwarded-for` entry is used, which a client can set
+ * when no proxy rewrites the header. That makes the Node limit best-effort; the
+ * planets route also caches upstream responses so spoofed IPs cannot burn the
+ * API quota.
+ *
  * Note: read/modify/write via Cache API is not atomic. Concurrent requests may
  * briefly exceed the limit during bursts. The in-memory fallback is per-process
  * and resets on restart. Use Cloudflare WAF, Durable Objects, Redis, or another
@@ -27,19 +34,16 @@ export async function checkRateLimit(
   request: Request,
   bucket: string,
 ): Promise<Response | null> {
-  const ip =
-    request.headers.get("cf-connecting-ip") ??
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown";
-
   // Cloudflare Workers adds a default cache to the standard CacheStorage API.
   const cacheStorage: (CacheStorage & { readonly default?: Cache }) | undefined =
     globalThis.caches;
   const cache = cacheStorage?.default;
   if (!cache) {
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     return checkMemoryRateLimit(bucket, ip);
   }
 
+  const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
   const cacheKey = new Request(
     `https://rate-limit.internal/${bucket}?ip=${encodeURIComponent(ip)}`,
   );
@@ -52,17 +56,7 @@ export async function checkRateLimit(
   }
 
   if (count >= RATE_LIMIT_MAX_REQUESTS) {
-    return new Response(
-      JSON.stringify({ error: "Too many requests. Please try again later." }),
-      {
-        status: 429,
-        headers: {
-          "Content-Type": "application/json",
-          "Retry-After": String(RATE_LIMIT_WINDOW_SECONDS),
-          "Cache-Control": "no-store",
-        },
-      },
-    );
+    return rateLimitResponse();
   }
 
   await cache.put(

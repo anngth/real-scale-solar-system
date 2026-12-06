@@ -1,15 +1,22 @@
 /**
- * API Route: Proxy for Solar System OpenData API
- * Avoids CORS issues by making server-side requests
+ * API Route: server-side proxy for the Solar System OpenData API, so the API key
+ * never reaches the browser.
+ *
+ * Upstream responses are cached in-process for an hour. There are only eight
+ * planets, so each instance calls upstream at most eight times an hour, however
+ * many clients (or spoofed IPs) ask. The per-IP rate limit is a second layer.
  */
 
+import { isValidAPIResponse, type APIResponse } from "@/features/planet-catalog/domain/planet-api-types";
 import { fetchPlanetFromUpstream } from "@/features/planet-catalog/server/upstream-client";
 import { checkRateLimit, PLANETS_API_RATE_LIMIT_BUCKET } from "@/features/planet-catalog/server/rate-limit";
+import { createTtlCache } from "@/features/planet-catalog/server/ttl-cache";
 
 export const runtime = "edge";
 
 const API_BASE_URL = "https://api.le-systeme-solaire.net/rest/bodies";
-const API_TIMEOUT = 10000; // 10 seconds
+const API_TIMEOUT_MS = 10_000;
+const UPSTREAM_CACHE_TTL_MS = 60 * 60 * 1000;
 const SUPPORTED_PLANETS = new Set([
   "mercury",
   "venus",
@@ -20,6 +27,25 @@ const SUPPORTED_PLANETS = new Set([
   "uranus",
   "neptune",
 ]);
+
+/** Failure with a client-safe message; details go to the server log only. */
+class UpstreamError extends Error {
+  constructor(
+    readonly status: number,
+    readonly publicMessage: string,
+    detail: string,
+  ) {
+    super(detail);
+    this.name = "UpstreamError";
+  }
+}
+
+const planetCache = createTtlCache<APIResponse>(UPSTREAM_CACHE_TTL_MS);
+
+/** Empties the upstream cache. For tests. */
+export function clearPlanetCache(): void {
+  planetCache.clear();
+}
 
 function jsonResponse(
   body: unknown,
@@ -34,6 +60,48 @@ function jsonResponse(
   });
 }
 
+async function loadPlanet(planetName: string): Promise<APIResponse> {
+  const apiKey = process.env.SOLAR_SYSTEM_API_KEY;
+  if (!apiKey) {
+    throw new UpstreamError(
+      503,
+      "Planet data service is unavailable",
+      "SOLAR_SYSTEM_API_KEY is not configured on the server",
+    );
+  }
+
+  const controller = new AbortController();
+  // Covers the body read too, so a slow upstream body cannot hang the request.
+  const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  try {
+    const response = await fetchPlanetFromUpstream(`${API_BASE_URL}/${planetName}`, {
+      apiKey,
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const hint =
+        response.status === 401 || response.status === 403
+          ? " (check the SOLAR_SYSTEM_API_KEY secret)"
+          : "";
+      throw new UpstreamError(502, "Upstream request failed", `Upstream returned ${response.status}${hint}`);
+    }
+
+    const data: unknown = await response.json();
+    if (!isValidAPIResponse(data)) {
+      throw new UpstreamError(502, "Upstream request failed", "Upstream returned an unexpected body");
+    }
+    return data;
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      throw new UpstreamError(504, "Request timeout", `Upstream did not answer within ${API_TIMEOUT_MS} ms`);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ name: string }> },
@@ -45,77 +113,23 @@ export async function GET(
     return jsonResponse({ error: "Unsupported planet name" }, { status: 400 });
   }
 
-  const rateLimitResponse = await checkRateLimit(
-    request,
-    PLANETS_API_RATE_LIMIT_BUCKET,
-  );
+  const rateLimitResponse = await checkRateLimit(request, PLANETS_API_RATE_LIMIT_BUCKET);
   if (rateLimitResponse) {
     return rateLimitResponse;
   }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT);
-
   try {
-    const apiKey = process.env.SOLAR_SYSTEM_API_KEY;
-    const publicKey = process.env.NEXT_PUBLIC_SOLAR_SYSTEM_API_KEY;
-
-    if (!apiKey) {
-      if (publicKey) {
-        console.error(
-          "Missing SOLAR_SYSTEM_API_KEY. Found NEXT_PUBLIC_SOLAR_SYSTEM_API_KEY instead; do not use NEXT_PUBLIC for server secrets.",
-        );
-      }
-      return jsonResponse(
-        { error: "Server secret SOLAR_SYSTEM_API_KEY is not configured" },
-        { status: 500 },
-      );
-    }
-
-    const response = await fetchPlanetFromUpstream(
-      `${API_BASE_URL}/${planetName}`,
-      {
-        apiKey,
-        signal: controller.signal,
-      },
-    );
-
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      if (response.status === 401 || response.status === 403) {
-        return jsonResponse(
-          {
-            error:
-              "Upstream authentication failed. Verify SOLAR_SYSTEM_API_KEY secret on the worker.",
-          },
-          { status: 502 },
-        );
-      }
-      return jsonResponse(
-        { error: `API returned status ${response.status}` },
-        { status: response.status },
-      );
-    }
-
-    const data = await response.json();
-
+    const data = await planetCache.get(planetName, () => loadPlanet(planetName));
     return jsonResponse(data, {
       headers: {
         "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=86400",
       },
     });
   } catch (error) {
-    clearTimeout(timeoutId);
-
-    if (error instanceof Error && error.name === "AbortError") {
-      return jsonResponse({ error: "Request timeout" }, { status: 504 });
-    }
-
     console.error(`Failed to fetch planet data for ${planetName}:`, error);
-    return jsonResponse(
-      { error: "Failed to fetch planet data" },
-      { status: 500 },
-    );
+    if (error instanceof UpstreamError) {
+      return jsonResponse({ error: error.publicMessage }, { status: error.status });
+    }
+    return jsonResponse({ error: "Failed to fetch planet data" }, { status: 500 });
   }
 }

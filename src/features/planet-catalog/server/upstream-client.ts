@@ -1,7 +1,6 @@
-const API_TIMEOUT_REVALIDATE = 3600;
-
 export type UpstreamFetch = typeof fetch;
 
+/** Requests one body from the Solar System OpenData API, sending the key as a bearer token. */
 export async function fetchPlanetFromUpstream(
   url: string,
   {
@@ -21,15 +20,5 @@ export async function fetchPlanetFromUpstream(
     headers.Authorization = `Bearer ${apiKey}`;
   }
 
-  const requestOptions = {
-    signal,
-    next: { revalidate: API_TIMEOUT_REVALIDATE },
-  };
-
-  const response = await fetchImpl(url, {
-    ...requestOptions,
-    headers,
-  });
-
-  return response;
+  return fetchImpl(url, { signal, headers });
 }
