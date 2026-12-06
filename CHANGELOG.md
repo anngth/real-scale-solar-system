@@ -35,7 +35,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 ### Security
 
 - **minimatch**: Patched to 11.0.10 (GHSA-3924-r96c-gp9w, dev dependency via typescript-eslint)
-- **Planets API quota**: `/api/planets/*` caches upstream answers in-process for an hour (with shared in-flight requests), so clients rotating spoofed IP headers can no longer drain the Solar System OpenData key. Upstream bodies are validated before they are cached
+- **Planets API quota**: `/api/planets/*` caches successful upstream answers in-process for an hour (with shared in-flight requests), so while upstream is healthy each instance calls it about eight times an hour, however many spoofed client IPs ask. Failed calls are not cached and are retried, limited only by the rate limit. Upstream bodies are validated before they are cached
 - **Rate limit IP**: `cf-connecting-ip` is trusted only on Cloudflare Workers, where Cloudflare sets it; elsewhere any client could send it
 - **API errors**: Responses no longer name the server secret or upstream status; details go to the server log. The upstream timeout now also covers reading the body
 - **CSP**: Added `object-src 'none'`, `base-uri 'self'` and `form-action 'self'`; a test keeps `public/_headers` in step with `security-headers.mjs`
