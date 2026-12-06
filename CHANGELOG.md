@@ -35,7 +35,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 ### Security
 
 - **minimatch**: Patched to 11.0.10 (GHSA-3924-r96c-gp9w, dev dependency via typescript-eslint)
-- **Planets API quota**: `/api/planets/*` caches successful upstream answers in-process for an hour (with shared in-flight requests), so while upstream is healthy each instance calls it about eight times an hour, however many spoofed client IPs ask. Failed calls are not cached and are retried, limited only by the rate limit. Upstream bodies are validated before they are cached
+- **Planets API quota**: `/api/planets/*` caches successful upstream answers in-process for an hour (with shared in-flight requests), so while upstream is healthy each instance calls it about eight times an hour, however many spoofed client IPs ask. Failures are held for a minute, so a failing upstream is called at most about eight times a minute per instance. Upstream bodies are validated before they are cached
 - **Rate limit IP**: `cf-connecting-ip` is trusted only on Cloudflare Workers, where Cloudflare sets it; elsewhere any client could send it
 - **API errors**: Responses no longer name the server secret or upstream status; details go to the server log. The upstream timeout now also covers reading the body
 - **CSP**: Added `object-src 'none'`, `base-uri 'self'` and `form-action 'self'`; a test keeps `public/_headers` in step with `security-headers.mjs`
@@ -43,6 +43,8 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 
 ### Fixed
 
+- **Date picker storage**: Reading or saving the animation speed no longer throws when browser storage is blocked or full
+- **Page metadata**: Removed the `generator: "Next.js"` meta tag; the app runs on vinext, not Next.js
 - **Label crash**: Opening an info panel or turning labels off no longer throws "removeChild: The node to be removed is not a child of this node". The Sun's label mounted before the scene's pointer events connected, so drei `<Html>` changed its target and put two React roots on one element; labels now mount once the events are connected
 - **Belt labels**: "Main Asteroid Belt" and "Kuiper Belt" labels now show. They were drawn with drei `<Text>`, whose web worker and font download from a CDN are both blocked by the site's Content-Security-Policy; they are now drawn on a canvas, with the CSP unchanged
 - **Planet labels**: Labels stay above their bodies in screen space

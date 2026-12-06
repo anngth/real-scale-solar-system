@@ -2,9 +2,11 @@
  * API Route: server-side proxy for the Solar System OpenData API, so the API key
  * never reaches the browser.
  *
- * Upstream responses are cached in-process for an hour. There are only eight
- * planets, so each instance calls upstream at most eight times an hour, however
- * many clients (or spoofed IPs) ask. The per-IP rate limit is a second layer.
+ * Upstream answers are cached in-process for an hour and failures for a
+ * minute. There are only eight planets, so each instance calls upstream at most
+ * about eight times an hour while it is healthy, and eight times a minute while
+ * it is failing, however many clients (or spoofed IPs) ask. The per-IP rate
+ * limit is a second layer.
  */
 
 import { isValidAPIResponse, type APIResponse } from "@/features/planet-catalog/domain/planet-api-types";
@@ -17,6 +19,7 @@ export const runtime = "edge";
 const API_BASE_URL = "https://api.le-systeme-solaire.net/rest/bodies";
 const API_TIMEOUT_MS = 10_000;
 const UPSTREAM_CACHE_TTL_MS = 60 * 60 * 1000;
+const UPSTREAM_FAILURE_TTL_MS = 60 * 1000;
 const SUPPORTED_PLANETS = new Set([
   "mercury",
   "venus",
@@ -40,7 +43,9 @@ class UpstreamError extends Error {
   }
 }
 
-const planetCache = createTtlCache<APIResponse>(UPSTREAM_CACHE_TTL_MS);
+const planetCache = createTtlCache<APIResponse>(UPSTREAM_CACHE_TTL_MS, {
+  failureTtlMs: UPSTREAM_FAILURE_TTL_MS,
+});
 
 /** Empties the upstream cache. For tests. */
 export function clearPlanetCache(): void {

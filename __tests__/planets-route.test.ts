@@ -71,7 +71,9 @@ describe("GET /api/planets/[name]", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
-  it("rejects and does not cache an unexpected upstream body", async () => {
+  it("rejects an unexpected upstream body and holds the failure for a minute", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2030-01-01T00:00:00Z"));
     vi.stubEnv("SOLAR_SYSTEM_API_KEY", "test-key");
     const fetchSpy = vi
       .fn()
@@ -80,15 +82,20 @@ describe("GET /api/planets/[name]", () => {
     vi.stubGlobal("fetch", fetchSpy);
 
     expect((await callRoute("earth")).status).toBe(502);
+    expect((await callRoute("earth")).status).toBe(502);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(new Date("2030-01-01T00:01:00Z"));
     expect((await callRoute("earth")).status).toBe(200);
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
   });
 });
 
 describe("createTtlCache", () => {
   it("reloads a value once its time to live has passed", async () => {
     let now = 0;
-    const cache = createTtlCache<number>(1000, () => now);
+    const cache = createTtlCache<number>(1000, { now: () => now });
     const load = vi.fn().mockResolvedValueOnce(1).mockResolvedValueOnce(2);
 
     await expect(cache.get("k", load)).resolves.toBe(1);
@@ -99,11 +106,24 @@ describe("createTtlCache", () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
-  it("does not keep a failed load", async () => {
+  it("forgets a failed load by default", async () => {
     const cache = createTtlCache<number>(1000);
     const load = vi.fn().mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce(3);
 
     await expect(cache.get("k", load)).rejects.toThrow("down");
     await expect(cache.get("k", load)).resolves.toBe(3);
+  });
+
+  it("returns a remembered failure until its time to live has passed", async () => {
+    let now = 0;
+    const cache = createTtlCache<number>(1000, { failureTtlMs: 100, now: () => now });
+    const load = vi.fn().mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce(3);
+
+    await expect(cache.get("k", load)).rejects.toThrow("down");
+    now = 99;
+    await expect(cache.get("k", load)).rejects.toThrow("down");
+    now = 100;
+    await expect(cache.get("k", load)).resolves.toBe(3);
+    expect(load).toHaveBeenCalledTimes(2);
   });
 });

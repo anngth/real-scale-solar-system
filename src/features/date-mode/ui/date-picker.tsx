@@ -151,11 +151,13 @@ export function DatePicker({
 
   // Load saved animation speed from localStorage
   const [initialSpeed] = useState(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem(ANIMATION_SPEED_STORAGE_KEY);
-      return parseStoredAnimationSpeed(saved);
+    if (typeof window === "undefined") return DEFAULT_ANIMATION_SPEED;
+    try {
+      return parseStoredAnimationSpeed(localStorage.getItem(ANIMATION_SPEED_STORAGE_KEY));
+    } catch {
+      // Storage can be blocked (privacy settings, sandboxed frames).
+      return DEFAULT_ANIMATION_SPEED;
     }
-    return DEFAULT_ANIMATION_SPEED;
   });
 
   // Use date transition hook for animated date changes
@@ -169,11 +171,10 @@ export function DatePicker({
 
   // Save animation speed to localStorage when it changes
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem(
-        ANIMATION_SPEED_STORAGE_KEY,
-        animationSpeed.toString(),
-      );
+    try {
+      localStorage.setItem(ANIMATION_SPEED_STORAGE_KEY, animationSpeed.toString());
+    } catch {
+      // Storage full or blocked: the speed just isn't remembered.
     }
   }, [animationSpeed]);
 

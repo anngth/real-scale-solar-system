@@ -4,7 +4,6 @@ export const metadata = {
   title: "Real Scale Solar System",
   description:
     "A true-to-scale 3D model of our solar system with accurate planetary sizes, distances, and scientific data",
-  generator: "Next.js",
   icons: {
     icon: "/favicon.svg",
   },
