@@ -36,6 +36,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 
 ### Fixed
 
+- **Belt labels**: "Main Asteroid Belt" and "Kuiper Belt" labels now show. They were drawn with drei `<Text>`, whose web worker and font download from a CDN are both blocked by the site's Content-Security-Policy; they are now drawn on a canvas, with the CSP unchanged
 - **Planet labels**: Labels stay above their bodies in screen space
 
 ## [1.0.9] - 2025-08-10

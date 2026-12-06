@@ -2,7 +2,6 @@
 
 import * as THREE from "three";
 import { memo, useMemo, useRef, useEffect } from "react";
-import { Text } from "@react-three/drei";
 import { BeltData } from "@/features/belt-regions/data/belt-data";
 import { AU_TO_SCENE_UNITS } from "@/utils/physics-constants";
 
@@ -14,10 +13,46 @@ interface BeltRegionProps {
   showLabel?: boolean;
 }
 
+/** Canvas pixels per em; the texture is scaled to the label's size in the scene. */
+const LABEL_FONT_PX = 96;
+const LABEL_LINE_HEIGHT = 1.4;
+
 /**
- * BeltLabel component renders text label on the belt
- * Positioned flat on the ecliptic plane, facing toward the Sun (center)
- * Text is placed on the near side (negative Z) for better visibility
+ * Draws `text` into a canvas texture: filled in `color` with a thin black outline.
+ * Drawn on the main thread with a system font, so it needs no web worker or font
+ * download (both blocked by the Content-Security-Policy).
+ */
+function createLabelTexture(text: string, color: string) {
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  const font = `600 ${LABEL_FONT_PX}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  context.font = font;
+  const outline = LABEL_FONT_PX * 0.1;
+  canvas.width = Math.ceil(context.measureText(text).width + outline * 2);
+  canvas.height = Math.ceil(LABEL_FONT_PX * LABEL_LINE_HEIGHT);
+
+  // Resizing the canvas resets the context state.
+  context.font = font;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.lineJoin = "round";
+  context.lineWidth = outline;
+  context.strokeStyle = "#000000";
+  context.strokeText(text, canvas.width / 2, canvas.height / 2);
+  context.globalAlpha = 0.9;
+  context.fillStyle = color;
+  context.fillText(text, canvas.width / 2, canvas.height / 2);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return { texture, aspect: canvas.width / canvas.height };
+}
+
+/**
+ * Belt name lying flat on the ecliptic plane, on the near side (negative Z) of the belt.
+ * `fontSize` is the height of one em in scene units.
  */
 function BeltLabel({
   text,
@@ -30,23 +65,27 @@ function BeltLabel({
   fontSize: number;
   color: string;
 }) {
+  const label = useMemo(() => createLabelTexture(text, color), [text, color]);
+  useEffect(() => () => label?.texture.dispose(), [label]);
+  if (!label) return null;
+
+  const height = fontSize * LABEL_LINE_HEIGHT;
   return (
-    <Text
+    <mesh
       position={[0, 10, -radius]}
       rotation={[-Math.PI / 2, 0, 0]}
-      fontSize={fontSize}
-      color={color}
-      anchorX="center"
-      anchorY="middle"
-      fillOpacity={0.9}
-      outlineWidth={fontSize * 0.05}
-      outlineColor="#000000"
       renderOrder={100}
-      material-depthTest={false}
       frustumCulled={false}
     >
-      {text}
-    </Text>
+      <planeGeometry args={[height * label.aspect, height]} />
+      <meshBasicMaterial
+        map={label.texture}
+        transparent
+        depthTest={false}
+        depthWrite={false}
+        side={THREE.DoubleSide}
+      />
+    </mesh>
   );
 }
 
