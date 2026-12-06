@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
+import { SceneHtml } from "@/features/planet-rendering/ui/planet/scene-html";
 import { BufferAttribute, BufferGeometry, type Group } from "three";
 import { moonsOf, type MoonData, type MoonParent } from "@/features/moons/data/moon-data";
 import {
@@ -115,13 +115,13 @@ function MoonLabel({ moon }: { moon: MoonData }) {
   const { anchorRef, labelRef } = useGetLabelDistance({ planet: moon });
   return (
     <group ref={anchorRef}>
-      <Html zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+      <SceneHtml zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
         <div ref={labelRef} style={{ transform: "translate(-50%, calc(-100% - 8px))" }}>
           <span className="whitespace-nowrap rounded bg-black/60 px-1.5 py-0.5 text-xs text-gray-200">
             {moon.name}
           </span>
         </div>
-      </Html>
+      </SceneHtml>
     </group>
   );
 }

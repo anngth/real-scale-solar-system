@@ -43,6 +43,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 
 ### Fixed
 
+- **Label crash**: Opening an info panel or turning labels off no longer throws "removeChild: The node to be removed is not a child of this node". The Sun's label mounted before the scene's pointer events connected, so drei `<Html>` changed its target and put two React roots on one element; labels now mount once the events are connected
 - **Belt labels**: "Main Asteroid Belt" and "Kuiper Belt" labels now show. They were drawn with drei `<Text>`, whose web worker and font download from a CDN are both blocked by the site's Content-Security-Policy; they are now drawn on a canvas, with the CSP unchanged
 - **Planet labels**: Labels stay above their bodies in screen space
 
