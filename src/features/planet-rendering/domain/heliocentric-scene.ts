@@ -12,6 +12,21 @@ function eclipticToScene({ x, y, z }: Pick<Astronomy.Vector, "x" | "y" | "z">) {
   return new Vector3(x, z, -y);
 }
 
+/**
+ * Converts a vector in Astronomy Engine's J2000 equatorial frame (EQJ, in AU) to scene
+ * units, e.g. a moon's offset from its planet. Writes into `out` when given.
+ */
+export function equatorialToScene(
+  vector: Pick<Astronomy.Vector, "x" | "y" | "z" | "t">,
+  out = new Vector3(),
+): Vector3 {
+  const ecliptic = Astronomy.RotateVector(
+    meanEcliptic,
+    new Astronomy.Vector(vector.x, vector.y, vector.z, vector.t),
+  );
+  return out.set(ecliptic.x, ecliptic.z, -ecliptic.y).multiplyScalar(AU_TO_SCENE_UNITS);
+}
+
 export function getScenePosition(
   body: Astronomy.Body,
   time: Astronomy.FlexibleDateTime,

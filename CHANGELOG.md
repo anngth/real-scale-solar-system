@@ -11,6 +11,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 
 ### Added
 
+- **Moons**: The Moon and Io, Europa, Ganymede and Callisto, at true size and at positions from Astronomy Engine. Following Earth or Jupiter shows their names and orbit lines; a moon is hidden while the speed makes it jump around its planet
 - **Pause and reverse**: Pause or resume Speed Mode with a button or Space, and run time backwards; the clock stops at Jan 1, 1700 as well as Dec 31, 2300, and says so
 - **Share links**: "Copy link" in the control panel gives a URL that reopens the same date, mode, focused body, speed and direction
 - **Fly-to navigation and follow mode**: Pick the Sun or a planet to fly to it; the camera then follows it along its orbit, and zoom scales to the focused body

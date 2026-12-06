@@ -17,7 +17,7 @@ export function useGetLabelDistance({
   planet,
   minClearancePx = 0,
 }: {
-  planet: PlanetData;
+  planet: Pick<PlanetData, "diameterInKm">;
   /** Keep the label at least this far above the center, e.g. to clear a marker or glow. */
   minClearancePx?: number;
 }) {

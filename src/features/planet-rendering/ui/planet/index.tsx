@@ -12,6 +12,8 @@ import { PlanetRings } from "./planet-rings";
 import { OrbitPath } from "./orbit-path";
 import { PlanetHitTarget } from "./planet-hit-target";
 
+import { PlanetMoons } from "@/features/moons/ui/planet-moons";
+import { moonsOf, type MoonParent } from "@/features/moons/data/moon-data";
 import { PLANET_BODY_MAP } from "@/utils/astronomy-calculations";
 import { kmToSceneUnits } from "@/utils/physics-constants";
 
@@ -23,6 +25,10 @@ interface PlanetProps {
   showLabels: boolean;
   showOrbitPath?: boolean;
   isDateMode: boolean;
+  /** The camera follows this planet: its moons get labels and orbit lines. */
+  isFocused?: boolean;
+  /** Labels are on and no info panel is open. */
+  labelsEnabled?: boolean;
 }
 
 // Memoized: parent passes stable onClick via useSolarSystemController (useCallback).
@@ -33,7 +39,10 @@ export const Planet = memo(function Planet({
   showLabels,
   showOrbitPath = true,
   isDateMode,
+  isFocused = false,
+  labelsEnabled = false,
 }: PlanetProps) {
+  const hasMoons = moonsOf(planet.name).length > 0;
   const surfaceRef = useRef<Group | null>(null);
   const orbitRef = useRef<Group | null>(null);
   const body = PLANET_BODY_MAP[planet.name];
@@ -73,6 +82,15 @@ export const Planet = memo(function Planet({
             <PlanetRings planet={planet} radius={radius} />
           )}
         </group>
+
+        {hasMoons && (
+          <PlanetMoons
+            parent={planet.name as MoonParent}
+            simulationTime={simulationTime}
+            showLabels={isFocused && labelsEnabled}
+            showOrbits={isFocused && showOrbitPath}
+          />
+        )}
 
         <PlanetHitTarget planet={planet} onClick={onClick} />
 

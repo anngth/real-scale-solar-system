@@ -70,6 +70,8 @@ export function SceneContent({
           onClick={onPlanetClick}
           showLabels={showPlanetLabels && !selectedPlanet && focusedPlanet !== planet}
           showOrbitPath={showOrbitPath}
+          isFocused={focusedPlanet?.name === planet.name}
+          labelsEnabled={showPlanetLabels && !selectedPlanet}
         />
       ))}
       <BeltRegions visible={showBeltRegions} />

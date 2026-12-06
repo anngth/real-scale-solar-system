@@ -14,6 +14,7 @@ Interactive 3D solar system simulation with true-to-scale visualization, two sim
 - Historical events panel with search/filter/date jump
 - Heliocentric positions from Astronomy Engine and elliptical orbit paths fitted at the simulation date
 - Asteroid belt regions (main + Kuiper) toggle
+- The Moon and Jupiter's four Galilean moons at true size and position (Astronomy Engine), with names and orbit lines when following their planet
 - Planet textures and rings at true size, in the scene and the info panel; only the Sun has a glow
 - API fallback model:
   - First try internal API route (`/api/planets/[name]`)
@@ -47,6 +48,7 @@ Interactive 3D solar system simulation with true-to-scale visualization, two sim
   - `historical-events`
   - `planet-modal`
   - `belt-regions`
+  - `moons`
 - `src/lib/` library modules (planet texture config/loaders)
 - `src/shared/ui/` shared UI helpers (for example `cn`)
 - `src/utils/` shared domain/math/formatting/validation helpers
