@@ -31,6 +31,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 - **Atmospheric glow around planets**: Planets render at true size with no halo, in the scene and the info panel; only the Sun keeps a glow
 - **Rotation Web Worker**: The `rotation-worker` module was not used anywhere
 - **Unused position code**: The old ecliptic-longitude position helpers and their cache, orbit torus/inclination helpers, rotation-speed helpers and state, an unused events-panel hook and unused event/cache helpers; the scene has used Astronomy Engine positions directly for some time
+- **Placeholder images**: Five unused `placeholder-*` files in `public/`
 - **Debug logging**: Cache hits, cache clears and the data-validation success message no longer log to the console
 
 ### Security
@@ -44,6 +45,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 
 ### Fixed
 
+- **Mass and density**: The info panel keeps showing them when the planets API is unavailable, from local NASA values; the Sun's panel, which never calls the API, now shows them too
 - **Info panel**: The control panel no longer covers it (on phones it hid half the panel); it hides while the panel is open, and the panel's own "Auto rotate" switch replaces "Modal Spin". Esc now closes the panel, which is announced as a dialog
 - **GitHub link**: Points to `anngth/real-scale-solar-system`; the old account name only worked through a redirect
 - **Uranus gravity**: The local fallback now says 8.87 m/s², matching NASA and the planets API; it said 8.69 m/s², shown only when the API was unavailable

@@ -167,19 +167,14 @@ export function PlanetInfo({ planet, onClose, onFocus }: PlanetInfoProps) {
                 </p>
               </div>
 
-              {/* API-only fields */}
-              {mergedData.apiMass && (
-                <div>
-                  <p className="text-xs opacity-70">Mass</p>
-                  <p className="text-sm">{mergedData.apiMass}</p>
-                </div>
-              )}
-              {mergedData.apiDensity && (
-                <div>
-                  <p className="text-xs opacity-70">Density</p>
-                  <p className="text-sm">{mergedData.apiDensity}</p>
-                </div>
-              )}
+              <div>
+                <p className="text-xs opacity-70">Mass</p>
+                <p className="text-sm">{displayValue(mergedData.apiMass, planet.mass)}</p>
+              </div>
+              <div>
+                <p className="text-xs opacity-70">Density</p>
+                <p className="text-sm">{displayValue(mergedData.apiDensity, planet.density)}</p>
+              </div>
             </div>
           </InfoSection>
 

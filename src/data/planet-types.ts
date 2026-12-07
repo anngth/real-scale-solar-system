@@ -91,6 +91,12 @@ export interface PlanetData {
   /** The gravity on the planet in meters per second squared (m/s²). */
   gravity: string;
 
+  /** Mass shown when the planets API is unavailable (NASA Planetary Fact Sheet), e.g. "5.97 × 10^24 kg". */
+  mass?: string;
+
+  /** Mean density shown when the planets API is unavailable, e.g. "5.51 g/cm³". */
+  density?: string;
+
   /** The composition of the planet's atmosphere. */
   atmosphere: string;
 

@@ -7,7 +7,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { PlanetInfo } from "@/features/planet-modal/ui/planet-info";
 import { PlanetData } from "@/data/planet-types";
-import { planetData } from "@/data/planet-data";
+import { planetData, sunData } from "@/data/planet-data";
 import * as usePlanetAPIDataModule from "@/features/planet-catalog/application/usePlanetAPIData";
 
 // Mock the hooks and components
@@ -172,6 +172,28 @@ describe("PlanetInfo Modal", () => {
     // Should show local data as fallback
     expect(screen.getByText("365.25 days")).toBeTruthy();
     expect(screen.getByText("15°C average")).toBeTruthy();
+  });
+
+  it("shows local mass and density when the API is unavailable", () => {
+    const saturn = planetData.find((planet) => planet.name === "Saturn")!;
+    mockUsePlanetAPIData.mockReturnValue({
+      mergedData: { ...saturn, isLoadingAPIData: false, apiError: true },
+      isLoading: false,
+      error: true,
+      refetch: vi.fn(),
+    });
+
+    render(<PlanetInfo planet={saturn} onClose={mockOnClose} />);
+
+    expect(screen.getByText("5.68 × 10^26 kg")).toBeTruthy();
+    expect(screen.getByText("0.69 g/cm³")).toBeTruthy();
+  });
+
+  it("gives every body local mass and density", () => {
+    for (const planet of [sunData, ...planetData]) {
+      expect(planet.mass, planet.name).toMatch(/^\d\.\d{2} × 10\^\d+ kg$/);
+      expect(planet.density, planet.name).toMatch(/^\d\.\d{2} g\/cm³$/);
+    }
   });
 
   it("keeps the solar day separate from the sidereal period with API data present", () => {
