@@ -40,6 +40,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 - **Planets API quota**: `/api/planets/*` caches successful upstream answers in-process for an hour (with shared in-flight requests), so while upstream is healthy each instance calls it about eight times an hour, however many spoofed client IPs ask. Failures are held for a minute, so a failing upstream is called at most about eight times a minute per instance. Upstream bodies are validated before they are cached
 - **Rate limit IP**: `cf-connecting-ip` is trusted only on Cloudflare Workers, where Cloudflare sets it; elsewhere any client could send it
 - **API errors**: Responses no longer name the server secret or upstream status; details go to the server log. The upstream timeout now also covers reading the body
+- **CSP**: Allows Cloudflare Web Analytics (`static.cloudflareinsights.com` scripts, `cloudflareinsights.com` connections); the policy blocked the beacon Cloudflare injects, so no page views were recorded
 - **CSP**: Added `object-src 'none'`, `base-uri 'self'` and `form-action 'self'`; a test keeps `public/_headers` in step with `security-headers.mjs`
 - **CI**: The workflow token is read-only, and `pnpm audit --audit-level high` runs on every push
 

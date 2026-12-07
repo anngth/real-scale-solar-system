@@ -15,10 +15,11 @@ export const SECURITY_HEADERS = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'",
+      // Cloudflare Web Analytics: the beacon script, and where it sends page views
+      "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' blob: data:",
-      "connect-src 'self'",
+      "connect-src 'self' https://cloudflareinsights.com",
       "worker-src 'self' blob:",
       "object-src 'none'",
       "base-uri 'self'",
