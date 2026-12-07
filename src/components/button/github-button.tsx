@@ -3,7 +3,7 @@
 export function GitHubButton() {
   return (
     <a
-      href="https://github.com/nguyenthanhan/real-scale-solar-system"
+      href="https://github.com/anngth/real-scale-solar-system"
       target="_blank"
       rel="noopener noreferrer"
       className="fixed top-4 right-4 z-buttons bg-black/80 text-white p-2 rounded-md hover:bg-black/90 transition-colors"

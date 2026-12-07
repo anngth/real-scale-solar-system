@@ -69,8 +69,6 @@ function SolarSystemContent() {
         onToggleOrbitPath={controller.setShowOrbitPath}
         showBeltRegions={controller.showBeltRegions}
         onToggleBeltRegions={controller.setShowBeltRegions}
-        modalAutoRotate={controller.modalAutoRotate}
-        onToggleModalAutoRotate={controller.setModalAutoRotate}
       />
     </div>
   );

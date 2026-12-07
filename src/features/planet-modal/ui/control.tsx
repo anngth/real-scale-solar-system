@@ -25,11 +25,6 @@ interface SpeedControlProps {
   onToggleBeltRegions?: (show: boolean) => void;
   /** Disable speed control (e.g., when in Date Mode) */
   disabled?: boolean;
-  /** Whether auto-rotation is enabled for planet modal */
-  modalAutoRotate?: boolean;
-  onToggleModalAutoRotate?: (enabled: boolean) => void;
-  /** Whether planet modal is currently open */
-  isPlanetModalOpen?: boolean;
   /** Extra status shown under the speed info (e.g. the simulated date). */
   children?: ReactNode;
 }
@@ -85,9 +80,6 @@ export function ControlModal({
   showBeltRegions = true,
   onToggleBeltRegions,
   disabled = false,
-  modalAutoRotate = true,
-  onToggleModalAutoRotate,
-  isPlanetModalOpen = false,
   children,
 }: SpeedControlProps) {
   const [internalPanelVisible, setInternalPanelVisible] = useState(
@@ -275,8 +267,7 @@ export function ControlModal({
             {/* Toggles in one row */}
             {(onTogglePlanetLabels ||
               onToggleOrbitPath ||
-              onToggleBeltRegions ||
-              onToggleModalAutoRotate) && (
+              onToggleBeltRegions) && (
               <div className="flex items-center gap-4 pt-2 border-t border-white/10 flex-wrap">
                 {onTogglePlanetLabels && (
                   <ToggleSwitch
@@ -300,15 +291,6 @@ export function ControlModal({
                     ariaLabel="Toggle belt regions"
                     checked={showBeltRegions}
                     onChange={onToggleBeltRegions}
-                  />
-                )}
-                {onToggleModalAutoRotate && isPlanetModalOpen && (
-                  <ToggleSwitch
-                    label="Modal Spin"
-                    title="Auto-rotate planet in modal"
-                    ariaLabel="Toggle auto-rotation in planet modal"
-                    checked={modalAutoRotate}
-                    onChange={onToggleModalAutoRotate}
                   />
                 )}
               </div>

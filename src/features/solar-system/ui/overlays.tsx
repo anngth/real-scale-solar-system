@@ -51,8 +51,6 @@ type SolarSystemOverlaysProps = {
   onToggleOrbitPath: (show: boolean) => void;
   showBeltRegions: boolean;
   onToggleBeltRegions: (show: boolean) => void;
-  modalAutoRotate: boolean;
-  onToggleModalAutoRotate: (autoRotate: boolean) => void;
 };
 
 export function SolarSystemOverlays({
@@ -84,8 +82,6 @@ export function SolarSystemOverlays({
   onToggleOrbitPath,
   showBeltRegions,
   onToggleBeltRegions,
-  modalAutoRotate,
-  onToggleModalAutoRotate,
 }: SolarSystemOverlaysProps) {
   return (
     <>
@@ -120,45 +116,45 @@ export function SolarSystemOverlays({
         </div>
       )}
 
-      <ControlModal
-        simulationSpeed={simulationSpeed}
-        onSpeedChange={onSpeedChange}
-        isVisible={controlModalVisible}
-        onToggleVisibility={onToggleControlModalVisibility}
-        showPlanetLabels={showPlanetLabels}
-        onTogglePlanetLabels={onTogglePlanetLabels}
-        showOrbitPath={showOrbitPath}
-        onToggleOrbitPath={onToggleOrbitPath}
-        showBeltRegions={showBeltRegions}
-        onToggleBeltRegions={onToggleBeltRegions}
-        disabled={isDateMode}
-        modalAutoRotate={modalAutoRotate}
-        onToggleModalAutoRotate={onToggleModalAutoRotate}
-        isPlanetModalOpen={selectedPlanet !== null}
-      >
-        <div className="flex items-center gap-2">
-          {isDateMode ? (
-            <div className="flex-1" />
-          ) : (
-            <>
-              <ClockButtons
-                isPaused={isPaused}
-                isReversed={isReversed}
-                onTogglePause={onTogglePause}
-                onToggleReverse={onToggleReverse}
-              />
-              <SimulationDateReadout
-                simulationTime={simulationTime}
-                isPaused={isPaused}
-                isReversed={isReversed}
-                onResetToToday={onResetToToday}
-              />
-            </>
-          )}
-          <ShareLinkButton getShareUrl={getShareUrl} />
-        </div>
-        <DistanceReadout simulationTime={simulationTime} />
-      </ControlModal>
+      {/* The info panel pauses the scene and has its own controls; the control panel would cover it */}
+      {!selectedPlanet && (
+        <ControlModal
+          simulationSpeed={simulationSpeed}
+          onSpeedChange={onSpeedChange}
+          isVisible={controlModalVisible}
+          onToggleVisibility={onToggleControlModalVisibility}
+          showPlanetLabels={showPlanetLabels}
+          onTogglePlanetLabels={onTogglePlanetLabels}
+          showOrbitPath={showOrbitPath}
+          onToggleOrbitPath={onToggleOrbitPath}
+          showBeltRegions={showBeltRegions}
+          onToggleBeltRegions={onToggleBeltRegions}
+          disabled={isDateMode}
+        >
+          <div className="flex items-center gap-2">
+            {isDateMode ? (
+              <div className="flex-1" />
+            ) : (
+              <>
+                <ClockButtons
+                  isPaused={isPaused}
+                  isReversed={isReversed}
+                  onTogglePause={onTogglePause}
+                  onToggleReverse={onToggleReverse}
+                />
+                <SimulationDateReadout
+                  simulationTime={simulationTime}
+                  isPaused={isPaused}
+                  isReversed={isReversed}
+                  onResetToToday={onResetToToday}
+                />
+              </>
+            )}
+            <ShareLinkButton getShareUrl={getShareUrl} />
+          </div>
+          <DistanceReadout simulationTime={simulationTime} />
+        </ControlModal>
+      )}
 
       {!selectedPlanet && (
         <div className="absolute bottom-4 left-4 hidden rounded-md bg-black/80 p-2 text-xs text-white sm:block">

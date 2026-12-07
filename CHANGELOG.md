@@ -18,6 +18,7 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 - **Fly-to navigation and follow mode**: Pick the Sun or a planet to fly to it; the camera then follows it along its orbit, and zoom scales to the focused body
 - **Logarithmic speed slider**: Speeds from 1× to 10,000,000×, with 60% of the track for 1–100,000×, where differences are visible
 - **Simulated date readout**: Speed Mode shows the simulated date, and says when the clock has stopped at the end of the accurate range (Dec 31, 2300), with a "Back to today" button
+- **Link previews**: Open Graph and Twitter card tags with a 1200×630 preview image, and a `robots.txt`
 
 ### Changed
 
@@ -43,6 +44,8 @@ Covers recent work only. Changes between 1.0.9 and these (dependency updates, se
 
 ### Fixed
 
+- **Info panel**: The control panel no longer covers it (on phones it hid half the panel); it hides while the panel is open, and the panel's own "Auto rotate" switch replaces "Modal Spin". Esc now closes the panel, which is announced as a dialog
+- **GitHub link**: Points to `anngth/real-scale-solar-system`; the old account name only worked through a redirect
 - **Uranus gravity**: The local fallback now says 8.87 m/s², matching NASA and the planets API; it said 8.69 m/s², shown only when the API was unavailable
 - **Sun info panel**: No longer requests `/api/planets/sun`, which the API does not cover and answered with a 400 and three console errors; the client and the route share one list of API planets
 - **Date picker storage**: Reading or saving the animation speed no longer throws when browser storage is blocked or full

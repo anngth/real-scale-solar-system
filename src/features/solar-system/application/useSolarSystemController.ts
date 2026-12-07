@@ -34,8 +34,6 @@ export function useSolarSystemController() {
     setIsPaused,
     isReversed,
     setIsReversed,
-    modalAutoRotate,
-    setModalAutoRotate,
   } = useSimulationSpeed();
   const { mode, setMode, toggleMode, selectedDate, setSelectedDate } =
     useSimulationMode();
@@ -154,7 +152,6 @@ export function useSolarSystemController() {
       isPaused,
       isReversed,
       timeRate,
-      modalAutoRotate,
       mode,
       selectedDate,
       isDateMode,
@@ -167,7 +164,6 @@ export function useSolarSystemController() {
       setShowOrbitPath,
       setShowBeltRegions,
       setSimulationSpeed,
-      setModalAutoRotate,
       handleDateChange,
       handleResetToToday,
       setFocusedPlanet,
@@ -189,7 +185,6 @@ export function useSolarSystemController() {
       isPaused,
       isReversed,
       timeRate,
-      modalAutoRotate,
       mode,
       selectedDate,
       isDateMode,
@@ -198,7 +193,6 @@ export function useSolarSystemController() {
       handleToggleReverse,
       getShareUrl,
       setSimulationSpeed,
-      setModalAutoRotate,
       handleDateChange,
       handleResetToToday,
       handlePlanetClick,
